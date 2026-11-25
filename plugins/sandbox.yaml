@@ -550,7 +550,7 @@ paths:
         default:
           description: |-
             The contents of a file, returned verbatim and unenveloped. `404` is returned
-            when the file does not exist.
+            when the file does not exist, and `413` when it is over `max_size`.
           content:
             application/octet-stream:
               schema:
@@ -1033,6 +1033,12 @@ components:
           type: string
           description: The absolute path of the file to read.
           example: /tmp/demo/file.txt
+        max_size:
+          type: integer
+          format: uint64
+          description: |-
+            (OPTIONAL) The most bytes the file may hold. A larger file is not read,
+            and `413` is returned. Any size by default.
       description: The request to read a file from the sandbox filesystem.
     ReadFileResponse:
       type: object
@@ -1063,7 +1069,7 @@ components:
           description: The operation time in microseconds.
       description: |-
         The response to reading a file. `500` is returned when the file could not be
-        read.
+        read, and `413` when it is over `max_size`.
     ResponseError:
       type: object
       required:

@@ -670,7 +670,7 @@
         "parameters": [],
         "responses": {
           "default": {
-            "description": "The contents of a file, returned verbatim and unenveloped. `404` is returned\nwhen the file does not exist.",
+            "description": "The contents of a file, returned verbatim and unenveloped. `404` is returned\nwhen the file does not exist, and `413` when it is over `max_size`.",
             "content": {
               "application/octet-stream": {
                 "schema": {
@@ -1279,6 +1279,11 @@
             "type": "string",
             "description": "The absolute path of the file to read.",
             "example": "/tmp/demo/file.txt"
+          },
+          "max_size": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "(OPTIONAL) The most bytes the file may hold. A larger file is not read,\nand `413` is returned. Any size by default."
           }
         },
         "description": "The request to read a file from the sandbox filesystem."
@@ -1324,7 +1329,7 @@
             "description": "The operation time in microseconds."
           }
         },
-        "description": "The response to reading a file. `500` is returned when the file could not be\nread."
+        "description": "The response to reading a file. `500` is returned when the file could not be\nread, and `413` when it is over `max_size`."
       },
       "ResponseError": {
         "type": "object",

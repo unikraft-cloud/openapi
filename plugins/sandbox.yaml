@@ -161,6 +161,8 @@ paths:
         while the command runs, read as one stream with memory; unread output
         there is bounded (a quarter of the volume, 4 GiB at most, never into its
         last quarter), past which the command is held as without a volume.
+        This takes range parameters either as query or JSON body, with the former
+        being preferred in new code; sending both returns a `400`.
       parameters:
         - name: uuid
           in: path
@@ -168,6 +170,10 @@ paths:
           schema:
             type: string
             format: uuid
+        - $ref: '#/components/parameters/CommandLogsQueryParams.stdout_offset'
+        - $ref: '#/components/parameters/CommandLogsQueryParams.stdout_limit'
+        - $ref: '#/components/parameters/CommandLogsQueryParams.stderr_offset'
+        - $ref: '#/components/parameters/CommandLogsQueryParams.stderr_limit'
       responses:
         default:
           description: The requested parts of the two output streams.
@@ -617,6 +623,50 @@ paths:
 security:
   - bearerToken: []
 components:
+  parameters:
+    CommandLogsQueryParams.stderr_limit:
+      name: stderr_limit
+      in: query
+      required: false
+      description: The maximum number of stderr bytes to return; same behavior as for stdout.
+      schema:
+        type: integer
+        format: uint64
+      explode: false
+    CommandLogsQueryParams.stderr_offset:
+      name: stderr_offset
+      in: query
+      required: false
+      description: The first byte of stderr to return; same behavior as for stdout.
+      schema:
+        type: integer
+        format: uint64
+      explode: false
+    CommandLogsQueryParams.stdout_limit:
+      name: stdout_limit
+      in: query
+      required: false
+      description: |-
+        The maximum number of stdout bytes to return; omitted, the rest of the stream.
+        A stream comes whole up to what memory can hold, a little over 18 MiB;
+        one longer than that, which only a volume allows, is answered in pages of
+        that size, `limit` or not.
+      schema:
+        type: integer
+        format: uint64
+      explode: false
+    CommandLogsQueryParams.stdout_offset:
+      name: stdout_offset
+      in: query
+      required: false
+      description: |-
+        The first byte of the stdout stream to return. Omitted, the stream from where
+        it starts: byte 0, or what is still available once some was released.
+        Given, it may not be below what was released: that is a `416`.
+      schema:
+        type: integer
+        format: uint64
+      explode: false
   schemas:
     CommandLineArgs:
       type: array
@@ -731,6 +781,7 @@ components:
       description: |-
         The (optional) request body limiting which parts of the output streams are
         returned. When omitted, both streams are returned in their entirety.
+      deprecated: true
     CommandLogsResponse:
       type: object
       required:

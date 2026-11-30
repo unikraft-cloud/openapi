@@ -4575,8 +4575,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -4726,8 +4725,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -4814,8 +4812,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -4891,8 +4888,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -5005,8 +5001,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -5086,8 +5081,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -5443,8 +5437,7 @@
       "Certificates.CreateCertificateResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5489,8 +5482,7 @@
       "Certificates.DeleteCertificatesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5576,8 +5568,7 @@
       "Certificates.GetCertificatesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5667,8 +5658,7 @@
       "Certificates.UpdateCertificatesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5878,8 +5868,7 @@
       "Images.GetImagesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -6096,8 +6085,7 @@
       "Images.PinImagesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -6234,8 +6222,7 @@
       "Images.UnpinImagesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -6317,8 +6304,7 @@
       "Instances.AbortInstanceMigrationsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -6418,8 +6404,7 @@
       "Instances.AcceptInstanceMigrationsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -6601,8 +6586,7 @@
       "Instances.CreateCheckpointInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7303,8 +7287,7 @@
       "Instances.CreateInstanceResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7410,8 +7393,7 @@
       "Instances.CreateTemplateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7506,8 +7488,7 @@
       "Instances.DeleteCheckpointInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7639,8 +7620,7 @@
       "Instances.DeleteInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7731,8 +7711,7 @@
       "Instances.DeleteTemplateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7818,8 +7797,7 @@
       "Instances.GetCheckpointHistoryResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7912,8 +7890,7 @@
       "Instances.GetCheckpointInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -8003,8 +7980,7 @@
       "Instances.GetInstancesLogsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -8164,8 +8140,7 @@
       "Instances.GetInstancesMetricsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -8334,8 +8309,7 @@
       "Instances.GetInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -8380,8 +8354,7 @@
       "Instances.GetTemplateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -9530,8 +9503,7 @@
       "Instances.MigrateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -9948,8 +9920,7 @@
       "Instances.StartInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10158,8 +10129,7 @@
       "Instances.StopInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10295,8 +10265,7 @@
       "Instances.SuspendInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10492,8 +10461,7 @@
       "Instances.UpdateCheckpointInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10660,8 +10628,7 @@
       "Instances.UpdateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10825,8 +10792,7 @@
       "Instances.UpdateTemplateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10983,8 +10949,7 @@
       "Instances.WaitInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11112,8 +11077,7 @@
       "Node.HealthzResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11274,8 +11238,7 @@
       "Services.CreateServiceGroupResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11320,8 +11283,7 @@
       "Services.DeleteServiceGroupsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11429,8 +11391,7 @@
       "Services.GetServiceGroupsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11748,8 +11709,7 @@
       "Services.UpdateServiceGroupsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11961,8 +11921,7 @@
       "Users.QuotasResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12077,8 +12036,7 @@
       "Users.ResumeUsersResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12274,8 +12232,7 @@
       "Users.SuspendUsersResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12512,8 +12469,7 @@
       "Volumes.AttachVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12665,8 +12621,7 @@
       "Volumes.CloneVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12761,8 +12716,7 @@
       "Volumes.CreateTemplateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12928,8 +12882,7 @@
       "Volumes.CreateVolumeResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -13024,8 +12977,7 @@
       "Volumes.DeleteTemplateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -13111,8 +13063,7 @@
       "Volumes.DeleteVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -13234,8 +13185,7 @@
       "Volumes.DetachVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -13321,8 +13271,7 @@
       "Volumes.GetTemplateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -13367,8 +13316,7 @@
       "Volumes.GetVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -13525,8 +13473,7 @@
       "Volumes.UpdateTemplateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -13692,8 +13639,7 @@
       "Volumes.UpdateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {

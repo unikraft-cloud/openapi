@@ -642,7 +642,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -717,7 +716,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -752,7 +750,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -841,7 +838,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -876,7 +872,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -911,7 +906,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -946,7 +940,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -987,7 +980,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -1101,10 +1093,10 @@ components:
         uuid:
           type: string
           format: uuid
-          description: Mutually exclusive with name.
+          description: The UUID of the resource.
         name:
           type: string
-          description: Mutually exclusive with UUID.
+          description: The name of the resource.
         metro:
           type: string
           description: |-
@@ -1292,7 +1284,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -1391,7 +1382,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -1487,7 +1477,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -1522,7 +1511,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:

@@ -5,19 +5,61 @@ info:
   description: |-
     This specification describes the noVNC plugin API, a control API exposed by
     an instance running a virtual desktop on Unikraft Cloud.  It reads and
-    resizes the screen of the desktop and moves and clicks its pointer, so that a
-    program can drive the desktop without a VNC client.
+    resizes the screen of the desktop, moves and clicks its pointer and types on
+    its keyboard, so that a program can drive the desktop without a VNC client.
 
     Every operation declares a single `default` response: the standard response
     envelope, which carries the outcome of the request in `status`, the
     human-readable reason for a failure in `message` and the HTTP status code in
     `errors`.
 tags:
+  - name: Keyboard
+    x-displayName: Keyboard
   - name: Pointer
     x-displayName: Pointer
   - name: Screen
     x-displayName: Screen
 paths:
+  /keyboard/key:
+    post:
+      operationId: PressKeys
+      description: Press keys or key combinations, for example `ctrl+c`.
+      parameters: []
+      responses:
+        default:
+          description: An unexpected error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyboardResponse'
+      tags:
+        - Keyboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PressKeysRequest'
+  /keyboard/type:
+    post:
+      operationId: TypeText
+      description: Type text.
+      parameters: []
+      responses:
+        default:
+          description: An unexpected error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KeyboardResponse'
+      tags:
+        - Keyboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TypeRequest'
   /pointer/click:
     post:
       operationId: ClickPointer
@@ -127,6 +169,39 @@ components:
           description: The number of clicks, for example `2` for a double click.
           default: 1
       description: The request to click the pointer.
+    KeyboardResponse:
+      type: object
+      required:
+        - status
+        - data
+        - op_time_us
+      properties:
+        status:
+          allOf:
+            - $ref: '#/components/schemas/ResponseStatus'
+          description: The status of the response.
+        message:
+          type: string
+          description: An optional message providing additional information about the status.
+        data:
+          allOf:
+            - $ref: '#/components/schemas/KeyboardResponseData'
+          description: The response data for this request.
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResponseError'
+          description: A list of errors which may have occurred during the request.
+        op_time_us:
+          type: integer
+          format: uint64
+          description: The operation time in microseconds.
+      description: |-
+        The response of a keyboard operation.  `400` is returned for a key name that
+        is not a keysym.
+    KeyboardResponseData:
+      type: object
+      description: A keyboard operation returns no data.
     MovePointerRequest:
       type: object
       required:
@@ -192,6 +267,25 @@ components:
           format: uint32
           example: 384
       description: A position on the screen, in pixels from the top-left corner.
+    PressKeysRequest:
+      type: object
+      required:
+        - keys
+      properties:
+        keys:
+          type: array
+          items:
+            type: string
+          minItems: 1
+          maxItems: 64
+          description: |-
+            The keys to press one after another.  Each key is the name of an X keysym,
+            for example `Return`, `Escape`, `a` or `F5`, or several joined with `+`,
+            which are held together, for example `ctrl+l` or `ctrl+shift+t`.
+          example:
+            - ctrl+l
+            - Return
+      description: The request to press keys.
     ResizeScreenRequest:
       type: object
       required:
@@ -275,6 +369,20 @@ components:
           minimum: 1
           example: 768
       description: The size of the screen, in pixels.
+    TypeRequest:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          description: |-
+            The text to type into the focused window, one character after another.  A
+            newline types `Return` and a tab types `Tab`.
+          example: hello, world
+      description: The request to type text.
   securitySchemes:
     bearerToken:
       type: http

@@ -280,12 +280,33 @@ components:
       type: http
       scheme: bearer
 servers:
-  - url: https://api.{metro}.unikraft.cloud/v1/instances/{instance}/plugins/novnc
-    description: The noVNC plugin route of an instance running on a Unikraft Cloud metro
+  - url: https://api.fra.unikraft.cloud/v1/instances/{instance}/plugins/novnc
+    description: Frankfurt, DE
     variables:
-      metro:
-        default: fra
-        description: The metro the instance is running in, e.g. `fra`.
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the desktop.
+  - url: https://api.dal.unikraft.cloud/v1/instances/{instance}/plugins/novnc
+    description: Dallas, TX, USA
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the desktop.
+  - url: https://api.sin.unikraft.cloud/v1/instances/{instance}/plugins/novnc
+    description: Singapore
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the desktop.
+  - url: https://api.was.unikraft.cloud/v1/instances/{instance}/plugins/novnc
+    description: Washington, DC, USA
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the desktop.
+  - url: https://api.sfo.unikraft.cloud/v1/instances/{instance}/plugins/novnc
+    description: San Francisco, CA, USA
+    variables:
       instance:
         default: 12345678-90ab-cdef-1234-567890abcdef
         description: The UUID of the instance running the desktop.

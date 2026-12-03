@@ -2003,13 +2003,49 @@
   },
   "servers": [
     {
-      "url": "https://api.{metro}.unikraft.cloud/v1/instances/{instance}/plugins/netshield",
-      "description": "The netshield plugin route of a shield running on a Unikraft Cloud metro",
+      "url": "https://api.fra.unikraft.cloud/v1/instances/{instance}/plugins/netshield",
+      "description": "Frankfurt, DE",
       "variables": {
-        "metro": {
-          "default": "fra",
-          "description": "The metro the shield is running in, e.g. `fra`."
-        },
+        "instance": {
+          "default": "12345678-90ab-cdef-1234-567890abcdef",
+          "description": "The UUID of the shield instance."
+        }
+      }
+    },
+    {
+      "url": "https://api.dal.unikraft.cloud/v1/instances/{instance}/plugins/netshield",
+      "description": "Dallas, TX, USA",
+      "variables": {
+        "instance": {
+          "default": "12345678-90ab-cdef-1234-567890abcdef",
+          "description": "The UUID of the shield instance."
+        }
+      }
+    },
+    {
+      "url": "https://api.sin.unikraft.cloud/v1/instances/{instance}/plugins/netshield",
+      "description": "Singapore",
+      "variables": {
+        "instance": {
+          "default": "12345678-90ab-cdef-1234-567890abcdef",
+          "description": "The UUID of the shield instance."
+        }
+      }
+    },
+    {
+      "url": "https://api.was.unikraft.cloud/v1/instances/{instance}/plugins/netshield",
+      "description": "Washington, DC, USA",
+      "variables": {
+        "instance": {
+          "default": "12345678-90ab-cdef-1234-567890abcdef",
+          "description": "The UUID of the shield instance."
+        }
+      }
+    },
+    {
+      "url": "https://api.sfo.unikraft.cloud/v1/instances/{instance}/plugins/netshield",
+      "description": "San Francisco, CA, USA",
+      "variables": {
         "instance": {
           "default": "12345678-90ab-cdef-1234-567890abcdef",
           "description": "The UUID of the shield instance."

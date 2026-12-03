@@ -3,7 +3,7 @@
   "info": {
     "title": "Unikraft Cloud noVNC Plugin API",
     "version": "v1.0.0",
-    "description": "This specification describes the noVNC plugin API, a control API exposed by\nan instance running a virtual desktop on Unikraft Cloud.  It reads and\nresizes the screen of the desktop, moves and clicks its pointer and types on\nits keyboard, so that a program can drive the desktop without a VNC client.\n\nEvery operation declares a single `default` response: the standard response\nenvelope, which carries the outcome of the request in `status`, the\nhuman-readable reason for a failure in `message` and the HTTP status code in\n`errors`."
+    "description": "This specification describes the noVNC plugin API, a control API exposed by\nan instance running a virtual desktop on Unikraft Cloud.  It reads, resizes\nand captures the screen of the desktop, moves and clicks its pointer and\ntypes on its keyboard, so that a program can drive the desktop without a VNC\nclient.\n\nEvery operation declares a single `default` response: the standard response\nenvelope, which carries the outcome of the request in `status`, the\nhuman-readable reason for a failure in `message` and the HTTP status code in\n`errors`."
   },
   "tags": [
     {
@@ -203,6 +203,154 @@
           }
         }
       }
+    },
+    "/screen/screenshot": {
+      "get": {
+        "operationId": "GetScreenshot",
+        "description": "Take a screenshot of the screen, or of a region of it, optionally scaled\ndown.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.x"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.y"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.width"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.height"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.max_width"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.max_height"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenshotResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Screen"
+        ]
+      }
+    },
+    "/screen/screenshot.jpeg": {
+      "get": {
+        "operationId": "GetScreenshotJPEG",
+        "description": "Take a screenshot, as a JPEG image.  See `GetScreenshot`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.x"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.y"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.width"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.height"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.max_width"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.max_height"
+          },
+          {
+            "$ref": "#/components/parameters/JpegScreenshotRequest.quality"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A JPEG screenshot.",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenshotResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Screen"
+        ]
+      }
+    },
+    "/screen/screenshot.png": {
+      "get": {
+        "operationId": "GetScreenshotPNG",
+        "description": "Take a screenshot, as a PNG image.  See `GetScreenshot`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.x"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.y"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.width"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.height"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.max_width"
+          },
+          {
+            "$ref": "#/components/parameters/ScreenshotRequest.max_height"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A PNG screenshot.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenshotResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Screen"
+        ]
+      }
     }
   },
   "security": [
@@ -211,6 +359,92 @@
     }
   ],
   "components": {
+    "parameters": {
+      "JpegScreenshotRequest.quality": {
+        "name": "quality",
+        "in": "query",
+        "required": false,
+        "description": "The JPEG quality, from `1` (smallest) to `100` (best).",
+        "schema": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 80
+        },
+        "explode": false
+      },
+      "ScreenshotRequest.height": {
+        "name": "height",
+        "in": "query",
+        "required": false,
+        "description": "The height of the region.  Defaults to the rest of the screen.",
+        "schema": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1
+        },
+        "explode": false
+      },
+      "ScreenshotRequest.max_height": {
+        "name": "max_height",
+        "in": "query",
+        "required": false,
+        "description": "See `max_width`.",
+        "schema": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1
+        },
+        "explode": false
+      },
+      "ScreenshotRequest.max_width": {
+        "name": "max_width",
+        "in": "query",
+        "required": false,
+        "description": "The largest width of the image.  A larger region is scaled down to fit,\nkeeping its aspect ratio; a smaller one is not scaled up.",
+        "schema": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1
+        },
+        "explode": false
+      },
+      "ScreenshotRequest.width": {
+        "name": "width",
+        "in": "query",
+        "required": false,
+        "description": "The width of the region.  Defaults to the rest of the screen.",
+        "schema": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1
+        },
+        "explode": false
+      },
+      "ScreenshotRequest.x": {
+        "name": "x",
+        "in": "query",
+        "required": false,
+        "description": "The left edge of the region.  Defaults to `0`.",
+        "schema": {
+          "type": "integer",
+          "format": "uint32"
+        },
+        "explode": false
+      },
+      "ScreenshotRequest.y": {
+        "name": "y",
+        "in": "query",
+        "required": false,
+        "description": "The top edge of the region.  Defaults to `0`.",
+        "schema": {
+          "type": "integer",
+          "format": "uint32"
+        },
+        "explode": false
+      }
+    },
     "schemas": {
       "ClickRequest": {
         "type": "object",
@@ -517,6 +751,77 @@
           }
         },
         "description": "The size of the screen, in pixels."
+      },
+      "ScreenshotResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "data",
+          "op_time_us"
+        ],
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResponseStatus"
+              }
+            ],
+            "description": "The status of the response."
+          },
+          "message": {
+            "type": "string",
+            "description": "An optional message providing additional information about the status."
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ScreenshotResponseData"
+              }
+            ],
+            "description": "The response data for this request."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResponseError"
+            },
+            "description": "A list of errors which may have occurred during the request."
+          },
+          "op_time_us": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "The operation time in microseconds."
+          }
+        },
+        "description": "A screenshot.  `400` is returned when the region is not on the screen."
+      },
+      "ScreenshotResponseData": {
+        "type": "object",
+        "required": [
+          "width",
+          "height",
+          "image"
+        ],
+        "properties": {
+          "width": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "The width of the image, in pixels.",
+            "example": 1024
+          },
+          "height": {
+            "type": "integer",
+            "format": "uint32",
+            "description": "The height of the image, in pixels.",
+            "example": 768
+          },
+          "image": {
+            "type": "string",
+            "format": "base64",
+            "description": "The image, as a base64-encoded PNG."
+          }
+        },
+        "description": "A screenshot of the screen."
       },
       "TypeRequest": {
         "type": "object",

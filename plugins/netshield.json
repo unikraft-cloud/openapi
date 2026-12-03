@@ -2003,23 +2003,23 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8080",
-      "description": "A control plane running locally, listening on its default port",
-      "variables": {}
-    },
-    {
       "url": "https://api.{metro}.unikraft.cloud/v1/instances/{instance}/plugins/netshield",
       "description": "The netshield plugin route of a shield running on a Unikraft Cloud metro",
       "variables": {
         "metro": {
-          "default": "",
+          "default": "fra",
           "description": "The metro the shield is running in, e.g. `fra`."
         },
         "instance": {
-          "default": "",
-          "description": "The UUID or name of the shield instance."
+          "default": "12345678-90ab-cdef-1234-567890abcdef",
+          "description": "The UUID of the shield instance."
         }
       }
+    },
+    {
+      "url": "http://localhost:8080",
+      "description": "A control plane running locally, listening on its default port",
+      "variables": {}
     }
   ],
   "x-unikraft-plugin-rom": "unikraft.io/plugins/netshield",

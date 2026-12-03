@@ -21,6 +21,7 @@ paths:
   /pointer/click:
     post:
       operationId: ClickPointer
+      summary: Click Pointer
       description: Click a button of the pointer, optionally at a position.
       parameters: []
       responses:
@@ -41,6 +42,7 @@ paths:
   /pointer/move:
     post:
       operationId: MovePointer
+      summary: Move Pointer
       description: Move the pointer to a position on the screen.
       parameters: []
       responses:
@@ -61,6 +63,7 @@ paths:
   /screen:
     get:
       operationId: GetScreen
+      summary: Get Screen Size
       description: Get the size of the screen.
       parameters: []
       responses:
@@ -74,6 +77,7 @@ paths:
         - Screen
     put:
       operationId: ResizeScreen
+      summary: Resize Screen
       description: |-
         Resize the screen.  The windows of the desktop stay open and connected
         VNC clients follow the new size.
@@ -276,17 +280,17 @@ components:
       type: http
       scheme: bearer
 servers:
-  - url: http://localhost:8080
-    description: A desktop running locally, with `--api-addr :8080`
-    variables: {}
   - url: https://api.{metro}.unikraft.cloud/v1/instances/{instance}/plugins/novnc
     description: The noVNC plugin route of an instance running on a Unikraft Cloud metro
     variables:
       metro:
-        default: ''
+        default: fra
         description: The metro the instance is running in, e.g. `fra`.
       instance:
-        default: ''
-        description: The UUID or name of the instance running the desktop.
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the desktop.
+  - url: http://localhost:8080
+    description: A desktop running locally, with `--api-addr :8080`
+    variables: {}
 x-unikraft-plugin-rom: unikraft.io/plugins/novnc
 x-unikraft-plugin-name: novnc

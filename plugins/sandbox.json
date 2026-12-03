@@ -1684,23 +1684,23 @@
   },
   "servers": [
     {
-      "url": "http://localhost:7263",
-      "description": "A sandbox running locally, listening on its default port",
-      "variables": {}
-    },
-    {
       "url": "https://api.{metro}.unikraft.cloud/v1/instances/{instance}/plugins/sandbox",
       "description": "The sandbox plugin route of an instance running on a Unikraft Cloud metro",
       "variables": {
         "metro": {
-          "default": "",
+          "default": "fra",
           "description": "The metro the instance is running in, e.g. `fra`."
         },
         "instance": {
-          "default": "",
-          "description": "The UUID or name of the instance running the sandbox."
+          "default": "12345678-90ab-cdef-1234-567890abcdef",
+          "description": "The UUID of the instance running the sandbox."
         }
       }
+    },
+    {
+      "url": "http://localhost:7263",
+      "description": "A sandbox running locally, listening on its default port",
+      "variables": {}
     }
   ],
   "x-unikraft-plugin-rom": "unikraft.io/plugins/sandbox",

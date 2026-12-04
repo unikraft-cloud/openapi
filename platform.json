@@ -404,7 +404,7 @@
       "get": {
         "operationId": "GetImageStore",
         "summary": "Get Images in Store",
-        "description": "Retrieve all images in store.",
+        "description": "Retrieve all images in store. Filter with the `digest` and `tag` query\nparameters; a request body is not accepted.",
         "parameters": [
           {
             "name": "digest",
@@ -439,20 +439,7 @@
         },
         "tags": [
           "images"
-        ],
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/Images.GetImagesRequestTagOrDigest"
-                }
-              }
-            }
-          }
-        }
+        ]
       }
     },
     "/v1/images": {
@@ -546,7 +533,7 @@
       "delete": {
         "operationId": "UnpinImages",
         "summary": "Unpin Images",
-        "description": "Unpin one or more images by UUID, making them eligible for normal\ncache eviction again. This does not delete the image.",
+        "description": "Unpin one or more images by UUID or URL, making them eligible for normal\ncache eviction again. This does not delete the image.",
         "parameters": [],
         "responses": {
           "200": {
@@ -1225,7 +1212,7 @@
       "get": {
         "operationId": "GetInstanceMetrics",
         "summary": "Get Instances Metrics",
-        "description": "Get instances metrics.",
+        "description": "Get instances metrics.\n\nThe response is JSON only if the request's `Accept` header is exactly\n`application/json` (case-insensitive, without parameters or other media\ntypes). Otherwise, including without an `Accept` header or with a\nwildcard, the metrics are returned as `text/plain` in the Prometheus\ntext exposition format.",
         "parameters": [
           {
             "$ref": "#/components/parameters/Common.NameOrUUIDQueryParams.uuid"
@@ -1242,6 +1229,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/Instances.GetInstancesMetricsResponse"
                 }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -1257,6 +1249,114 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/Common.NameOrUUID"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/instances/migrate": {
+      "put": {
+        "operationId": "MigrateInstances",
+        "summary": "Migrate Instances",
+        "description": "Migrate instances by ID(s) to another node. Call accept on the\ndestination node first. A running instance migrates live, a stopped one\nas it is. Requires the `migration` permission.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instances.MigrateInstancesResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "instances"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Instances.MigrateInstancesRequestItem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/instances/migrate/abort": {
+      "put": {
+        "operationId": "AbortInstanceMigrations",
+        "summary": "Abort Instance Migrations",
+        "description": "Abort the migrations of instances by ID(s). Only the source node can\nabort a migration, and not once it commits. Requires the `migration`\npermission.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instances.AbortInstanceMigrationsResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "instances"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Common.NameOrUUID"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/instances/migrate/accept": {
+      "put": {
+        "operationId": "AcceptInstanceMigrations",
+        "summary": "Accept Instance Migrations",
+        "description": "Accept migrations on this node. Issues a migration URL and token for each\nitem, to pass to the migrate request on the source node. A request\nwithout a body accepts one migration of any instance. Requires the\n`migration` permission.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instances.AcceptInstanceMigrationsResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "instances"
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Instances.AcceptInstanceMigrationsRequestItem"
                 }
               }
             }
@@ -1686,6 +1786,7 @@
             "name": "timeout_ms",
             "in": "query",
             "required": false,
+            "description": "Deprecated: Use `timeout_s` instead. Same semantics as `timeout_ms`\nin the request body.",
             "schema": {
               "type": "array",
               "items": {
@@ -1699,6 +1800,7 @@
             "name": "timeout_s",
             "in": "query",
             "required": false,
+            "description": "Timeout in seconds, with the same semantics as `timeout_s` in the\nrequest body: capped at the platform's maximum API timeout (60 seconds\nby default), and 0 or -1 wait for that maximum.",
             "schema": {
               "type": "array",
               "items": {
@@ -1942,7 +2044,7 @@
       "get": {
         "operationId": "GetInstanceMetricsByUUID",
         "summary": "Get Instance Metrics by UUID",
-        "description": "Get instance metrics by UUID.",
+        "description": "Get instance metrics by UUID.\n\nThe response is JSON only if the request's `Accept` header is exactly\n`application/json` (case-insensitive, without parameters or other media\ntypes). Otherwise, including without an `Accept` header or with a\nwildcard, the metrics are returned as `text/plain` in the Prometheus\ntext exposition format.",
         "parameters": [
           {
             "name": "uuid",
@@ -1961,6 +2063,87 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Instances.GetInstancesMetricsResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "instances"
+        ]
+      }
+    },
+    "/v1/instances/{uuid}/migrate": {
+      "put": {
+        "operationId": "MigrateInstanceByUUID",
+        "summary": "Migrate Instance by UUID",
+        "description": "Migrate instance by UUID to another node. Call accept on the destination\nnode first. A running instance migrates live, a stopped one as it is.\nRequires the `migration` permission.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instances.MigrateInstancesResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "instances"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Instances.MigrateInstanceByUUIDRequestBody"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/instances/{uuid}/migrate/abort": {
+      "put": {
+        "operationId": "AbortInstanceMigrationByUUID",
+        "summary": "Abort Instance Migration by UUID",
+        "description": "Abort the migration of an instance by UUID. Only the source node can abort\na migration, and not once it commits. Requires the `migration` permission.",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instances.AbortInstanceMigrationsResponse"
                 }
               }
             }
@@ -4392,8 +4575,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -4543,8 +4725,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -4631,8 +4812,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -4708,8 +4888,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -4822,8 +5001,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -4903,8 +5081,7 @@
         "type": "object",
         "required": [
           "status",
-          "data",
-          "op_time_us"
+          "data"
         ],
         "properties": {
           "status": {
@@ -5137,8 +5314,8 @@
           },
           "common_name": {
             "type": "string",
-            "description": "The common name (CN) field from the certificate's subject.\n\nThis is typically the primary domain name that the certificate is issued\nfor. It represents the main identity that the certificate validates.",
-            "example": "my-common-name"
+            "description": "The common name (CN) field from the certificate's subject.\n\nThis is typically the primary domain name that the certificate is issued\nfor. It represents the main identity that the certificate validates.\nReported without the trailing period required on creation.",
+            "example": "funky-town.com"
           },
           "subject": {
             "type": "string",
@@ -5239,12 +5416,12 @@
             "type": "string",
             "description": "The common name (CN) of the certificate.\n\nDeprecated: Use `common_name` instead.",
             "deprecated": true,
-            "example": "funky-town.com"
+            "example": "funky-town.com."
           },
           "common_name": {
             "type": "string",
-            "description": "The common name (CN) of the certificate.\n\nThis must be a fully-qualified domain name (FQDN). Exactly one of `cn`\nor `common_name` must be specified.",
-            "example": "funky-town.com"
+            "description": "The common name (CN) of the certificate.\n\nThis must be a fully-qualified domain name (FQDN) ending with a period\n`.`, e.g. `funky-town.com.`. Exactly one of `cn` or `common_name` must be\nspecified.",
+            "example": "funky-town.com."
           },
           "chain": {
             "type": "string",
@@ -5260,8 +5437,7 @@
       "Certificates.CreateCertificateResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5306,8 +5482,7 @@
       "Certificates.DeleteCertificatesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5393,8 +5568,7 @@
       "Certificates.GetCertificatesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5484,8 +5658,7 @@
       "Certificates.UpdateCertificatesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5695,8 +5868,7 @@
       "Images.GetImagesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5747,6 +5919,20 @@
           "size_in_bytes"
         ],
         "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the image. Not returned by the image store."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the image, if it has one."
+          },
+          "state": {
+            "type": "string",
+            "description": "The current state of the image (e.g. `ready`). Not returned by the image\nstore.",
+            "example": "ready"
+          },
           "url": {
             "type": "string",
             "description": "The image URL."
@@ -5797,9 +5983,32 @@
             "type": "boolean",
             "description": "Whether the image is pinned and exempt from cache eviction. Only\npopulated (and only ever `true`) for callers with image manager\npermissions; omitted otherwise, including when the image is not pinned.",
             "example": true
+          },
+          "autokill": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Images.ImageAutokill"
+              }
+            ],
+            "description": "Automatic unpin-on-idle configuration of the image. Only populated for\ncallers with image manager permissions, on a pinned image that has an\nautokill time."
           }
         },
         "description": "An image representing a VM which can be deployed on Unikraft Cloud."
+      },
+      "Images.ImageAutokill": {
+        "type": "object",
+        "required": [
+          "time_ms"
+        ],
+        "properties": {
+          "time_ms": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "The image is unpinned after this many milliseconds of inactivity.",
+            "example": 60000
+          }
+        },
+        "description": "Automatic unpin-on-idle configuration of a pinned image. Only populated\nfor callers with image manager permissions."
       },
       "Images.PinImageRequestItem": {
         "type": "object",
@@ -5876,8 +6085,7 @@
       "Images.PinImagesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -5985,23 +6193,36 @@
       },
       "Images.UnpinImageRequestItem": {
         "type": "object",
-        "required": [
-          "uuid"
-        ],
         "properties": {
           "uuid": {
             "type": "string",
             "format": "uuid",
-            "description": "The UUID of the image to unpin. Only UUID is supported; name, URL,\ntag, and digest are not."
+            "description": "The UUID of the image to unpin."
+          },
+          "url": {
+            "type": "string",
+            "description": "The URL of the image to unpin, by tag or by digest. A URL without a\ndigest selects the image the tag currently resolves to on the node.",
+            "example": "user/image:latest"
           }
         },
-        "description": "The request item for unpinning a single image."
+        "description": "The request item for unpinning a single image. Select the image by exactly\none of `uuid` or `url`.",
+        "oneOf": [
+          {
+            "required": [
+              "uuid"
+            ]
+          },
+          {
+            "required": [
+              "url"
+            ]
+          }
+        ]
       },
       "Images.UnpinImagesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -6079,6 +6300,199 @@
           }
         },
         "description": "The result of unpinning a single image."
+      },
+      "Instances.AbortInstanceMigrationsResponse": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.ResponseStatus"
+              }
+            ],
+            "description": "The status of the response."
+          },
+          "message": {
+            "type": "string",
+            "description": "An optional message providing additional information about the status."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "instances": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Instances.AbortInstanceMigrationsResponseItem"
+                }
+              }
+            },
+            "description": "The response data for this request."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseError"
+            },
+            "description": "A list of errors which may have occurred during the request."
+          },
+          "op_time_us": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "The operation time in microseconds."
+          }
+        },
+        "description": "The response message for aborting the migration of one or more\ninstance(s) given their UUID(s) or name(s)."
+      },
+      "Instances.AbortInstanceMigrationsResponseItem": {
+        "type": "object",
+        "required": [
+          "uuid",
+          "name"
+        ],
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.ResponseStatus"
+              }
+            ],
+            "description": "Indicates whether the operation was successful for this item."
+          },
+          "message": {
+            "type": "string",
+            "description": "An optional message providing additional information."
+          },
+          "error": {
+            "type": "integer",
+            "format": "int32",
+            "description": "An optional error code."
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the resource."
+          },
+          "name": {
+            "type": "string",
+            "description": "The human-readable name of the resource."
+          }
+        },
+        "description": "Per-item result for an abort migrations operation."
+      },
+      "Instances.AcceptInstanceMigrationsRequestItem": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the instance the token is valid for. If omitted, the token\nis valid for any instance."
+          },
+          "ttl_s": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 3600,
+            "description": "The lifetime of the token until its first use in seconds, at most 3600.\nUses the default of the node if 0 or omitted.",
+            "example": 300
+          }
+        },
+        "description": "Parameters for accepting a migration on the destination node."
+      },
+      "Instances.AcceptInstanceMigrationsResponse": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.ResponseStatus"
+              }
+            ],
+            "description": "The status of the response."
+          },
+          "message": {
+            "type": "string",
+            "description": "An optional message providing additional information about the status."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "instances": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Instances.AcceptInstanceMigrationsResponseItem"
+                }
+              }
+            },
+            "description": "The response data for this request."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseError"
+            },
+            "description": "A list of errors which may have occurred during the request."
+          },
+          "op_time_us": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "The operation time in microseconds."
+          }
+        },
+        "description": "The response message for accepting migrations."
+      },
+      "Instances.AcceptInstanceMigrationsResponseItem": {
+        "type": "object",
+        "required": [
+          "url",
+          "token",
+          "ttl_s"
+        ],
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.ResponseStatus"
+              }
+            ],
+            "description": "Indicates whether the operation was successful for this item."
+          },
+          "message": {
+            "type": "string",
+            "description": "An optional message providing additional information."
+          },
+          "error": {
+            "type": "integer",
+            "format": "int32",
+            "description": "An optional error code."
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the instance the token is valid for, if one was given."
+          },
+          "url": {
+            "type": "string",
+            "description": "The migration URL of this node, to pass to the migrate request.",
+            "example": "https://node-2.example.com:4430"
+          },
+          "token": {
+            "type": "string",
+            "description": "The token for the migration, to pass to the migrate request."
+          },
+          "ttl_s": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The lifetime of the token until its first use in seconds.",
+            "example": 300
+          }
+        },
+        "description": "Per-item result for an accept migrations operation."
       },
       "Instances.CheckpointAutokill": {
         "type": "object",
@@ -6172,8 +6586,7 @@
       "Instances.CreateCheckpointInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -6874,8 +7287,7 @@
       "Instances.CreateInstanceResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -6963,7 +7375,8 @@
           "timeout_s": {
             "type": "integer",
             "format": "int64",
-            "description": "Timeout in seconds to wait for the template instances to be created.\nA value of -1 means to wait indefinitely until the instance reaches the\ndesired state. No wait performed for a value of 0.",
+            "minimum": -1,
+            "description": "Timeout in seconds to wait for the template instances to be created.\nNo wait is performed for a value of 0, which is the default. The wait is\ncapped at the platform's maximum API timeout (60 seconds by default);\nlarger values are rejected, and a value of -1 waits for that maximum. If\nseveral instances are converted in one request, the shortest positive\ntimeout applies to all of them.\n\nReaching the timeout is not an HTTP error: the response carries the\nmessage `Operation timed out`, and each instance that has not become a\ntemplate yet is reported with its current `state` and an `error` status.",
             "example": 2
           },
           "autokill": {
@@ -6980,8 +7393,7 @@
       "Instances.CreateTemplateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7076,8 +7488,7 @@
       "Instances.DeleteCheckpointInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7167,7 +7578,8 @@
           "timeout_s": {
             "type": "integer",
             "format": "int64",
-            "description": "Timeout in seconds to wait for the instance to be deleted. No wait\nperformed for a value of 0.",
+            "minimum": -1,
+            "description": "Timeout in seconds for a graceful stop before the deletion. The platform\nasks the instance to shut down and waits until it has stopped, so the\ninstance can write its data to its volumes, and the volumes are free when\nthe request returns. If the timeout expires first, the platform stops the\ninstance forcefully. A value of -1 selects the platform's maximum API\ntimeout (60 seconds by default); larger values are rejected.\n\nWith 0, the default, the platform stops the instance forcefully at once\nand does not wait. The instance can then lose data that it has not yet\nwritten to its volumes, and the volumes stay in use for a short time\nafter the request returns.",
             "example": 2
           },
           "dont_retain": {
@@ -7193,7 +7605,8 @@
           "timeout_s": {
             "type": "integer",
             "format": "int64",
-            "description": "Timeout in seconds to wait for the instance to be deleted. No wait\nperformed for a value of 0.",
+            "minimum": -1,
+            "description": "Timeout in seconds for a graceful stop before the deletion. The platform\nasks the instance to shut down and waits until it has stopped, so the\ninstance can write its data to its volumes, and the volumes are free when\nthe request returns. If the timeout expires first, the platform stops the\ninstance forcefully. A value of -1 selects the platform's maximum API\ntimeout (60 seconds by default); larger values are rejected.\n\nWith 0, the default, the platform stops the instance forcefully at once\nand does not wait. The instance can then lose data that it has not yet\nwritten to its volumes, and the volumes stay in use for a short time\nafter the request returns.",
             "example": 2
           },
           "dont_retain": {
@@ -7207,8 +7620,7 @@
       "Instances.DeleteInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7299,8 +7711,7 @@
       "Instances.DeleteTemplateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7386,8 +7797,7 @@
       "Instances.GetCheckpointHistoryResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7480,8 +7890,7 @@
       "Instances.GetCheckpointInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7571,8 +7980,7 @@
       "Instances.GetInstancesLogsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7732,8 +8140,7 @@
       "Instances.GetInstancesMetricsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7902,8 +8309,7 @@
       "Instances.GetInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -7948,8 +8354,7 @@
       "Instances.GetTemplateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -8373,6 +8778,14 @@
             },
             "description": "Scheduled operations for this instance.\n\nEach schedule defines a calendar expression and an action (`start`,\n`stop`, `delete`, or `exec`) to perform at matching times. When the\naction is `exec`, the `args` field of the schedule specifies the command\nto run inside the instance."
           },
+          "migration": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Instances.InstanceMigration"
+              }
+            ],
+            "description": "The migration of the instance, if it migrates or waits to migrate. Only\npresent for users with the `migration` permission."
+          },
           "autokill": {
             "allOf": [
               {
@@ -8521,6 +8934,58 @@
         },
         "description": "A GPU attached to the instance."
       },
+      "Instances.InstanceMigration": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "incoming": {
+            "type": "boolean",
+            "description": "Whether the instance is the copy of an incoming migration. Only present\non the destination node.",
+            "example": true
+          },
+          "destination": {
+            "type": "string",
+            "description": "The migration URL of the destination. Only present on the source node.",
+            "example": "https://node-2.example.com:4430"
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Instances.InstanceMigrationState"
+              }
+            ],
+            "description": "The phase of the migration.",
+            "example": "copying"
+          },
+          "total_bytes": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "The size of the files the migration copies in bytes, including the holes\nof sparse files. Only present once the migration knows the files.",
+            "example": 1073741824
+          },
+          "copied_bytes": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "The bytes of these files that have been copied. Only present together\nwith total_bytes.",
+            "example": 536870912
+          }
+        },
+        "description": "The migration of an instance."
+      },
+      "Instances.InstanceMigrationState": {
+        "type": "string",
+        "enum": [
+          "waiting",
+          "queued",
+          "copying",
+          "syncing",
+          "committing",
+          "aborting"
+        ],
+        "description": "The phase of the migration of an instance.\n\n| Phase        | Description |\n|--------------|-------------|\n| `waiting`    | The instance is starting, stopping or draining, and the migration waits until it has started or stopped. |\n| `queued`     | The migration waits for a transfer slot on the source node. The instance can still be started, stopped and changed. |\n| `copying`    | The instance and the files of its volumes are copied to the destination. |\n| `syncing`    | The running instance is transferred to the destination. |\n| `committing` | The migration is being committed. |\n| `aborting`   | The migration is being aborted. |"
+      },
       "Instances.InstanceNetworkInterface": {
         "type": "object",
         "required": [
@@ -8595,6 +9060,14 @@
             "type": "string",
             "description": "The name of the node the resource is placed on. Only present on metros\nthat span multiple nodes."
           },
+          "instance": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Instances.InstanceNetworkInterfaceRelayInstance"
+              }
+            ],
+            "description": "The instance the relay interface is attached to. Omitted if the interface\nis not attached to an instance."
+          },
           "relay_dns": {
             "type": "boolean",
             "description": "Whether DNS traffic is relayed through this interface.\nDefaults to true.",
@@ -8602,6 +9075,29 @@
           }
         },
         "description": "An object that routes all traffic through another interface."
+      },
+      "Instances.InstanceNetworkInterfaceRelayInstance": {
+        "type": "object",
+        "required": [
+          "uuid",
+          "name"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID of the instance the relay interface is attached to."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the instance the relay interface is attached to."
+          },
+          "node": {
+            "type": "string",
+            "description": "The name of the node the resource is placed on. Only present on metros\nthat span multiple nodes."
+          }
+        },
+        "description": "The instance that a relay interface is attached to."
       },
       "Instances.InstancePendingUpdate": {
         "type": "object",
@@ -8930,6 +9426,169 @@
         },
         "description": "Automatic delete-on-idle configuration for the template instance."
       },
+      "Instances.MigrateInstanceByUUIDRequestBody": {
+        "type": "object",
+        "required": [
+          "destination"
+        ],
+        "properties": {
+          "destination": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Instances.MigrateInstanceDestination"
+              }
+            ],
+            "description": "The destination, as returned by its accept request."
+          },
+          "timeout_s": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Timeout in seconds to wait for the migration to end. No wait if 0\n(default). Use -1 for the largest possible value.\n\nA migration that waits in the queue or for the instance to start or\nstop has not ended. If the timeout expires first, the request fails\nwith a timeout and the instance reports the state of its migration.\nThe migration goes on.",
+            "example": 60
+          }
+        },
+        "description": "Parameters for migrating the instance to another node."
+      },
+      "Instances.MigrateInstanceDestination": {
+        "type": "object",
+        "required": [
+          "url",
+          "token"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The migration URL that the destination returned.",
+            "example": "https://node-2.example.com:4430"
+          },
+          "token": {
+            "type": "string",
+            "description": "The token that the destination returned."
+          }
+        },
+        "description": "The destination of a migration, as issued by its accept request."
+      },
+      "Instances.MigrateInstancesRequestItem": {
+        "type": "object",
+        "required": [
+          "destination"
+        ],
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the resource."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the resource."
+          },
+          "destination": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Instances.MigrateInstanceDestination"
+              }
+            ],
+            "description": "The destination, as returned by its accept request."
+          },
+          "timeout_s": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Timeout in seconds to wait for the migration to end. No wait if 0\n(default). Use -1 for the largest possible value.\n\nA migration that waits in the queue or for the instance to start or\nstop has not ended. If the timeout expires first, the request fails\nwith a timeout and the instance reports the state of its migration.\nThe migration goes on.",
+            "example": 60
+          }
+        },
+        "description": "A single request item to migrate an instance."
+      },
+      "Instances.MigrateInstancesResponse": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.ResponseStatus"
+              }
+            ],
+            "description": "The status of the response."
+          },
+          "message": {
+            "type": "string",
+            "description": "An optional message providing additional information about the status."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "instances": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Instances.MigrateInstancesResponseMigratedInstance"
+                }
+              }
+            },
+            "description": "The response data for this request."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseError"
+            },
+            "description": "A list of errors which may have occurred during the request."
+          },
+          "op_time_us": {
+            "type": "integer",
+            "format": "uint64",
+            "description": "The operation time in microseconds."
+          }
+        },
+        "description": "The response message for migrating one or more instance(s) given their\nUUID(s) or name(s)."
+      },
+      "Instances.MigrateInstancesResponseMigratedInstance": {
+        "type": "object",
+        "required": [
+          "uuid",
+          "name"
+        ],
+        "properties": {
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.ResponseStatus"
+              }
+            ],
+            "description": "Indicates whether the operation was successful for this item."
+          },
+          "message": {
+            "type": "string",
+            "description": "An optional message providing additional information."
+          },
+          "error": {
+            "type": "integer",
+            "format": "int32",
+            "description": "An optional error code."
+          },
+          "uuid": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The UUID of the resource."
+          },
+          "name": {
+            "type": "string",
+            "description": "The human-readable name of the resource."
+          },
+          "migration": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Instances.InstanceMigration"
+              }
+            ],
+            "description": "The migration of the instance. Present if the request did not wait,\nor if the wait timed out."
+          }
+        },
+        "description": "Per-item result for a migrate instances operation."
+      },
       "Instances.MutableCheckpointInstanceOperation": {
         "type": "string",
         "enum": [
@@ -9137,7 +9796,9 @@
             "items": {
               "type": "string"
             },
-            "description": "The command to execute when the action is `exec`.\n\nRequired when `action` is `SCHEDULE_ACTION_EXEC`, ignored otherwise.\nEach element is a separate argument; the first element is the executable.",
+            "minItems": 1,
+            "maxItems": 128,
+            "description": "The command to execute when the action is `exec`.\n\nRequired and non-empty when `action` is `exec`, and rejected for any\nother action, even when empty. Each element is a separate argument; the\nfirst element is the executable. At most 128 arguments, and the encoded\ncommand must fit in 1024 bytes.",
             "example": [
               "/bin/sh",
               "-c",
@@ -9145,7 +9806,37 @@
             ]
           }
         },
-        "description": "A schedule defines when an action should be performed on an instance.\n\nEach schedule specifies a name, a calendar expression following systemd\ncalendar event syntax, and an action (start, stop, delete, or exec).\n\nCalendar expressions format:\n\n[weekday] [[year-]month-day] [hour:minute[:second]]\n\nSupported syntax:\n\n- `*` - Any value\n- `5` - Exact value\n- `1..5` - Range\n- `1..5/2` - Range with step\n- `1,2,5` - Comma-separated list\n\nExample: `*-*-* 09:00:00` - Every day at 09:00 UTC\nExample: `Sat,Sun *-*-* 20:00:00` - Every Saturday and Sunday at 20:00 UTC"
+        "description": "A schedule defines when an action should be performed on an instance.\n\nEach schedule specifies a name, a calendar expression following systemd\ncalendar event syntax, and an action (start, stop, delete, or exec).\n\nCalendar expressions format:\n\n[weekday] [[year-]month-day] [hour:minute[:second]]\n\nSupported syntax:\n\n- `*` - Any value\n- `5` - Exact value\n- `1..5` - Range\n- `1..5/2` - Range with step\n- `1,2,5` - Comma-separated list\n\nExample: `*-*-* 09:00:00` - Every day at 09:00 UTC\nExample: `Sat,Sun *-*-* 20:00:00` - Every Saturday and Sunday at 20:00 UTC",
+        "oneOf": [
+          {
+            "properties": {
+              "action": {
+                "enum": [
+                  "exec"
+                ]
+              }
+            },
+            "required": [
+              "args"
+            ]
+          },
+          {
+            "properties": {
+              "action": {
+                "not": {
+                  "enum": [
+                    "exec"
+                  ]
+                }
+              }
+            },
+            "not": {
+              "required": [
+                "args"
+              ]
+            }
+          }
+        ]
       },
       "Instances.ScheduleAction": {
         "type": "string",
@@ -9229,8 +9920,7 @@
       "Instances.StartInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -9328,13 +10018,13 @@
         "properties": {
           "force": {
             "type": "boolean",
-            "description": "Whether to immediately force stop the instance.",
-            "example": true
+            "description": "Whether to immediately force stop the instance. Cannot be combined with\na non-zero `drain_timeout_ms`.",
+            "example": false
           },
           "drain_timeout_ms": {
             "type": "integer",
             "format": "uint64",
-            "description": "Timeout for draining connections in milliseconds.\nNo draining will occur if set to 0. The instance\ndoes not receive new connections in the draining\nphase. The instance is stopped when the last\nconnection has been closed or the timeout expired.\nThe maximum timeout may vary. Use -1 for the\nlargest possible value. Ignored if force is set.\n\nNote: This endpoint does not block. Use the wait\nendpoint for the instance to reach the stopped\nstate.",
+            "description": "Timeout for draining connections in milliseconds.\nNo draining will occur if set to 0. The instance\ndoes not receive new connections in the draining\nphase. The instance is stopped when the last\nconnection has been closed or the timeout expired.\nThe maximum timeout may vary. Use -1 for the\nlargest possible value. Must be 0 or omitted if\nforce is set; any other value, including -1, is\nrejected.\n\nNote: This endpoint does not block. Use the wait\nendpoint for the instance to reach the stopped\nstate.",
             "example": 550
           },
           "quick": {
@@ -9353,7 +10043,27 @@
             "example": false
           }
         },
-        "description": "Parameters for stopping the instance."
+        "description": "Parameters for stopping the instance.",
+        "not": {
+          "required": [
+            "force",
+            "drain_timeout_ms"
+          ],
+          "properties": {
+            "force": {
+              "enum": [
+                true
+              ]
+            },
+            "drain_timeout_ms": {
+              "not": {
+                "enum": [
+                  0
+                ]
+              }
+            }
+          }
+        }
       },
       "Instances.StopInstancesRequestItem": {
         "type": "object",
@@ -9369,13 +10079,13 @@
           },
           "force": {
             "type": "boolean",
-            "description": "Whether to immediately force stop the instance.",
-            "example": true
+            "description": "Whether to immediately force stop the instance. Cannot be combined with\na non-zero `drain_timeout_ms`.",
+            "example": false
           },
           "drain_timeout_ms": {
             "type": "integer",
             "format": "uint64",
-            "description": "Timeout for draining connections in milliseconds.\nNo draining will occur if set to 0. The instance\ndoes not receive new connections in the draining\nphase. The instance is stopped when the last\nconnection has been closed or the timeout expired.\nThe maximum timeout may vary. Use -1 for the\nlargest possible value. Ignored if force is set.\n\nNote: This endpoint does not block. Use the wait\nendpoint for the instance to reach the stopped\nstate.",
+            "description": "Timeout for draining connections in milliseconds.\nNo draining will occur if set to 0. The instance\ndoes not receive new connections in the draining\nphase. The instance is stopped when the last\nconnection has been closed or the timeout expired.\nThe maximum timeout may vary. Use -1 for the\nlargest possible value. Must be 0 or omitted if\nforce is set; any other value, including -1, is\nrejected.\n\nNote: This endpoint does not block. Use the wait\nendpoint for the instance to reach the stopped\nstate.",
             "example": 550
           },
           "quick": {
@@ -9394,13 +10104,32 @@
             "example": false
           }
         },
-        "description": "A single request item to stop an instance."
+        "description": "A single request item to stop an instance.",
+        "not": {
+          "required": [
+            "force",
+            "drain_timeout_ms"
+          ],
+          "properties": {
+            "force": {
+              "enum": [
+                true
+              ]
+            },
+            "drain_timeout_ms": {
+              "not": {
+                "enum": [
+                  0
+                ]
+              }
+            }
+          }
+        }
       },
       "Instances.StopInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -9536,8 +10265,7 @@
       "Instances.SuspendInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -9733,8 +10461,7 @@
       "Instances.UpdateCheckpointInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -9901,8 +10628,7 @@
       "Instances.UpdateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10066,8 +10792,7 @@
       "Instances.UpdateTemplateInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10156,9 +10881,6 @@
       },
       "Instances.WaitInstanceByUUIDRequestBody": {
         "type": "object",
-        "required": [
-          "state"
-        ],
         "properties": {
           "state": {
             "allOf": [
@@ -10171,14 +10893,16 @@
           "timeout_ms": {
             "type": "integer",
             "format": "int64",
-            "description": "Deprecated: Use `timeout_s` instead. Timeout in milliseconds to\nwait for the instance to reach the desired state. If `timeout_s` is\nnot set, this value is converted by rounding up to the next full\nsecond. A value of -1 means to wait indefinitely.",
+            "minimum": -1,
+            "description": "Deprecated: Use `timeout_s` instead. Timeout in milliseconds to\nwait for the instance to reach the desired state. If `timeout_s` is\nnot set, this value is converted by rounding up to the next full\nsecond. A value of -1 selects the platform's maximum API timeout\n(60000 ms by default); larger values are rejected.",
             "deprecated": true,
             "example": 450
           },
           "timeout_s": {
             "type": "integer",
             "format": "int64",
-            "description": "Timeout in seconds to wait for the instance to reach the desired\nstate. If the timeout is reached, the request will fail with an\nerror. A value of -1 means to wait indefinitely until the instance\nreaches the desired state. No wait performed for a value of 0.",
+            "minimum": -1,
+            "description": "Timeout in seconds to wait for the instance to reach the desired\nstate. Every wait is capped at the platform's maximum API timeout\n(60 seconds by default); larger values are rejected. A value of 0 or\n-1, or omitting the timeout, waits for that maximum; there is no way\nto wait indefinitely or to skip the wait. If several instances are\nwaited for in one request, the shortest positive timeout applies to\nall of them.\n\nReaching the timeout is not an HTTP error: the response carries the\nmessage `Operation timed out`, and each instance that has not reached\nthe desired state is reported with its current `state` and an `error`\nstatus.",
             "example": 2
           }
         },
@@ -10207,14 +10931,16 @@
           "timeout_ms": {
             "type": "integer",
             "format": "int64",
-            "description": "Deprecated: Use `timeout_s` instead. Timeout in milliseconds to\nwait for the instance to reach the desired state. If `timeout_s` is\nnot set, this value is converted by rounding up to the next full\nsecond. A value of -1 means to wait indefinitely.",
+            "minimum": -1,
+            "description": "Deprecated: Use `timeout_s` instead. Timeout in milliseconds to\nwait for the instance to reach the desired state. If `timeout_s` is\nnot set, this value is converted by rounding up to the next full\nsecond. A value of -1 selects the platform's maximum API timeout\n(60000 ms by default); larger values are rejected.",
             "deprecated": true,
             "example": 450
           },
           "timeout_s": {
             "type": "integer",
             "format": "int64",
-            "description": "Timeout in seconds to wait for the instance to reach the desired\nstate. If the timeout is reached, the request will fail with an\nerror. A value of -1 means to wait indefinitely until the instance\nreaches the desired state. No wait performed for a value of 0.",
+            "minimum": -1,
+            "description": "Timeout in seconds to wait for the instance to reach the desired\nstate. Every wait is capped at the platform's maximum API timeout\n(60 seconds by default); larger values are rejected. A value of 0 or\n-1, or omitting the timeout, waits for that maximum; there is no way\nto wait indefinitely or to skip the wait. If several instances are\nwaited for in one request, the shortest positive timeout applies to\nall of them.\n\nReaching the timeout is not an HTTP error: the response carries the\nmessage `Operation timed out`, and each instance that has not reached\nthe desired state is reported with its current `state` and an `error`\nstatus.",
             "example": 2
           }
         },
@@ -10223,8 +10949,7 @@
       "Instances.WaitInstancesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10352,8 +11077,7 @@
       "Node.HealthzResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10514,8 +11238,7 @@
       "Services.CreateServiceGroupResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10560,8 +11283,7 @@
       "Services.DeleteServiceGroupsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10669,8 +11391,7 @@
       "Services.GetServiceGroupsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -10988,8 +11709,7 @@
       "Services.UpdateServiceGroupsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11201,8 +11921,7 @@
       "Users.QuotasResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11317,8 +12036,7 @@
       "Users.ResumeUsersResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11514,8 +12232,7 @@
       "Users.SuspendUsersResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11752,8 +12469,7 @@
       "Volumes.AttachVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -11905,8 +12621,7 @@
       "Volumes.CloneVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12001,8 +12716,7 @@
       "Volumes.CreateTemplateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12168,8 +12882,7 @@
       "Volumes.CreateVolumeResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12264,8 +12977,7 @@
       "Volumes.DeleteTemplateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12351,8 +13063,7 @@
       "Volumes.DeleteVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12474,8 +13185,7 @@
       "Volumes.DetachVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12561,8 +13271,7 @@
       "Volumes.GetTemplateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12607,8 +13316,7 @@
       "Volumes.GetVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12765,8 +13473,7 @@
       "Volumes.UpdateTemplateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -12932,8 +13639,7 @@
       "Volumes.UpdateVolumesResponse": {
         "type": "object",
         "required": [
-          "status",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {

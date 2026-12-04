@@ -312,7 +312,9 @@ paths:
     get:
       operationId: GetImageStore
       summary: Get Images in Store
-      description: Retrieve all images in store.
+      description: |-
+        Retrieve all images in store. Filter with the `digest` and `tag` query
+        parameters; a request body is not accepted.
       parameters:
         - name: digest
           in: query
@@ -335,14 +337,6 @@ paths:
                 $ref: '#/components/schemas/Images.GetImagesResponse'
       tags:
         - images
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: array
-              items:
-                $ref: '#/components/schemas/Images.GetImagesRequestTagOrDigest'
   /v1/images:
     get:
       operationId: GetImages
@@ -408,7 +402,7 @@ paths:
       operationId: UnpinImages
       summary: Unpin Images
       description: |-
-        Unpin one or more images by UUID, making them eligible for normal
+        Unpin one or more images by UUID or URL, making them eligible for normal
         cache eviction again. This does not delete the image.
       parameters: []
       responses:
@@ -840,7 +834,14 @@ paths:
     get:
       operationId: GetInstanceMetrics
       summary: Get Instances Metrics
-      description: Get instances metrics.
+      description: |-
+        Get instances metrics.
+
+        The response is JSON only if the request's `Accept` header is exactly
+        `application/json` (case-insensitive, without parameters or other media
+        types). Otherwise, including without an `Accept` header or with a
+        wildcard, the metrics are returned as `text/plain` in the Prometheus
+        text exposition format.
       parameters:
         - $ref: '#/components/parameters/Common.NameOrUUIDQueryParams.uuid'
         - $ref: '#/components/parameters/Common.NameOrUUIDQueryParams.name'
@@ -851,6 +852,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Instances.GetInstancesMetricsResponse'
+            text/plain:
+              schema:
+                type: string
       tags:
         - instances
       requestBody:
@@ -861,6 +865,85 @@ paths:
               type: array
               items:
                 $ref: '#/components/schemas/Common.NameOrUUID'
+  /v1/instances/migrate:
+    put:
+      operationId: MigrateInstances
+      summary: Migrate Instances
+      description: |-
+        Migrate instances by ID(s) to another node. Call accept on the
+        destination node first. A running instance migrates live, a stopped one
+        as it is. Requires the `migration` permission.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instances.MigrateInstancesResponse'
+      tags:
+        - instances
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Instances.MigrateInstancesRequestItem'
+  /v1/instances/migrate/abort:
+    put:
+      operationId: AbortInstanceMigrations
+      summary: Abort Instance Migrations
+      description: |-
+        Abort the migrations of instances by ID(s). Only the source node can
+        abort a migration, and not once it commits. Requires the `migration`
+        permission.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instances.AbortInstanceMigrationsResponse'
+      tags:
+        - instances
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Common.NameOrUUID'
+  /v1/instances/migrate/accept:
+    put:
+      operationId: AcceptInstanceMigrations
+      summary: Accept Instance Migrations
+      description: |-
+        Accept migrations on this node. Issues a migration URL and token for each
+        item, to pass to the migrate request on the source node. A request
+        without a body accepts one migration of any instance. Requires the
+        `migration` permission.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instances.AcceptInstanceMigrationsResponse'
+      tags:
+        - instances
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Instances.AcceptInstanceMigrationsRequestItem'
   /v1/instances/start:
     put:
       operationId: StartInstances
@@ -1126,6 +1209,9 @@ paths:
         - name: timeout_ms
           in: query
           required: false
+          description: |-
+            Deprecated: Use `timeout_s` instead. Same semantics as `timeout_ms`
+            in the request body.
           schema:
             type: array
             items:
@@ -1135,6 +1221,10 @@ paths:
         - name: timeout_s
           in: query
           required: false
+          description: |-
+            Timeout in seconds, with the same semantics as `timeout_s` in the
+            request body: capped at the platform's maximum API timeout (60 seconds
+            by default), and 0 or -1 wait for that maximum.
           schema:
             type: array
             items:
@@ -1290,7 +1380,14 @@ paths:
     get:
       operationId: GetInstanceMetricsByUUID
       summary: Get Instance Metrics by UUID
-      description: Get instance metrics by UUID.
+      description: |-
+        Get instance metrics by UUID.
+
+        The response is JSON only if the request's `Accept` header is exactly
+        `application/json` (case-insensitive, without parameters or other media
+        types). Otherwise, including without an `Accept` header or with a
+        wildcard, the metrics are returned as `text/plain` in the Prometheus
+        text exposition format.
       parameters:
         - name: uuid
           in: path
@@ -1305,6 +1402,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Instances.GetInstancesMetricsResponse'
+            text/plain:
+              schema:
+                type: string
+      tags:
+        - instances
+  /v1/instances/{uuid}/migrate:
+    put:
+      operationId: MigrateInstanceByUUID
+      summary: Migrate Instance by UUID
+      description: |-
+        Migrate instance by UUID to another node. Call accept on the destination
+        node first. A running instance migrates live, a stopped one as it is.
+        Requires the `migration` permission.
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instances.MigrateInstancesResponse'
+      tags:
+        - instances
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Instances.MigrateInstanceByUUIDRequestBody'
+  /v1/instances/{uuid}/migrate/abort:
+    put:
+      operationId: AbortInstanceMigrationByUUID
+      summary: Abort Instance Migration by UUID
+      description: |-
+        Abort the migration of an instance by UUID. Only the source node can abort
+        a migration, and not once it commits. Requires the `migration` permission.
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Instances.AbortInstanceMigrationsResponse'
       tags:
         - instances
   /v1/instances/{uuid}/start:
@@ -2896,7 +3049,6 @@ components:
       required:
         - status
         - data
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3000,7 +3152,6 @@ components:
       required:
         - status
         - data
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3063,7 +3214,6 @@ components:
       required:
         - status
         - data
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3115,7 +3265,6 @@ components:
       required:
         - status
         - data
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3196,7 +3345,6 @@ components:
       required:
         - status
         - data
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3249,7 +3397,6 @@ components:
       required:
         - status
         - data
-        - op_time_us
       properties:
         status:
           type: string
@@ -3440,7 +3587,8 @@ components:
 
             This is typically the primary domain name that the certificate is issued
             for. It represents the main identity that the certificate validates.
-          example: my-common-name
+            Reported without the trailing period required on creation.
+          example: funky-town.com
         subject:
           type: string
           description: |-
@@ -3563,15 +3711,16 @@ components:
 
             Deprecated: Use `common_name` instead.
           deprecated: true
-          example: funky-town.com
+          example: funky-town.com.
         common_name:
           type: string
           description: |-
             The common name (CN) of the certificate.
 
-            This must be a fully-qualified domain name (FQDN). Exactly one of `cn`
-            or `common_name` must be specified.
-          example: funky-town.com
+            This must be a fully-qualified domain name (FQDN) ending with a period
+            `.`, e.g. `funky-town.com.`. Exactly one of `cn` or `common_name` must be
+            specified.
+          example: funky-town.com.
         chain:
           type: string
           description: The certificate chain in PEM format. Required for user-uploaded certificates.
@@ -3583,7 +3732,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3614,7 +3762,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3678,7 +3825,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3756,7 +3902,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3912,7 +4057,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -3947,6 +4091,19 @@ components:
         - initrd_or_rom
         - size_in_bytes
       properties:
+        uuid:
+          type: string
+          format: uuid
+          description: The UUID of the image. Not returned by the image store.
+        name:
+          type: string
+          description: The name of the image, if it has one.
+        state:
+          type: string
+          description: |-
+            The current state of the image (e.g. `ready`). Not returned by the image
+            store.
+          example: ready
         url:
           type: string
           description: The image URL.
@@ -3988,7 +4145,27 @@ components:
             populated (and only ever `true`) for callers with image manager
             permissions; omitted otherwise, including when the image is not pinned.
           example: true
+        autokill:
+          allOf:
+            - $ref: '#/components/schemas/Images.ImageAutokill'
+          description: |-
+            Automatic unpin-on-idle configuration of the image. Only populated for
+            callers with image manager permissions, on a pinned image that has an
+            autokill time.
       description: An image representing a VM which can be deployed on Unikraft Cloud.
+    Images.ImageAutokill:
+      type: object
+      required:
+        - time_ms
+      properties:
+        time_ms:
+          type: integer
+          format: uint64
+          description: The image is unpinned after this many milliseconds of inactivity.
+          example: 60000
+      description: |-
+        Automatic unpin-on-idle configuration of a pinned image. Only populated
+        for callers with image manager permissions.
     Images.PinImageRequestItem:
       type: object
       required:
@@ -4054,7 +4231,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -4135,21 +4311,29 @@ components:
         being pulled is not otherwise identified in the response).
     Images.UnpinImageRequestItem:
       type: object
-      required:
-        - uuid
       properties:
         uuid:
           type: string
           format: uuid
+          description: The UUID of the image to unpin.
+        url:
+          type: string
           description: |-
-            The UUID of the image to unpin. Only UUID is supported; name, URL,
-            tag, and digest are not.
-      description: The request item for unpinning a single image.
+            The URL of the image to unpin, by tag or by digest. A URL without a
+            digest selects the image the tag currently resolves to on the node.
+          example: user/image:latest
+      description: |-
+        The request item for unpinning a single image. Select the image by exactly
+        one of `uuid` or `url`.
+      oneOf:
+        - required:
+            - uuid
+        - required:
+            - url
     Images.UnpinImagesResponse:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -4204,6 +4388,147 @@ components:
             The name of the image. Only set on success, and only if the image
             has a name.
       description: The result of unpinning a single image.
+    Instances.AbortInstanceMigrationsResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          allOf:
+            - $ref: '#/components/schemas/Common.ResponseStatus'
+          description: The status of the response.
+        message:
+          type: string
+          description: An optional message providing additional information about the status.
+        data:
+          type: object
+          properties:
+            instances:
+              type: array
+              items:
+                $ref: '#/components/schemas/Instances.AbortInstanceMigrationsResponseItem'
+          description: The response data for this request.
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Common.ResponseError'
+          description: A list of errors which may have occurred during the request.
+        op_time_us:
+          type: integer
+          format: uint64
+          description: The operation time in microseconds.
+      description: |-
+        The response message for aborting the migration of one or more
+        instance(s) given their UUID(s) or name(s).
+    Instances.AbortInstanceMigrationsResponseItem:
+      type: object
+      required:
+        - uuid
+        - name
+      properties:
+        status:
+          allOf:
+            - $ref: '#/components/schemas/Common.ResponseStatus'
+          description: Indicates whether the operation was successful for this item.
+        message:
+          type: string
+          description: An optional message providing additional information.
+        error:
+          type: integer
+          format: int32
+          description: An optional error code.
+        uuid:
+          type: string
+          format: uuid
+          description: The UUID of the resource.
+        name:
+          type: string
+          description: The human-readable name of the resource.
+      description: Per-item result for an abort migrations operation.
+    Instances.AcceptInstanceMigrationsRequestItem:
+      type: object
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: |-
+            The UUID of the instance the token is valid for. If omitted, the token
+            is valid for any instance.
+        ttl_s:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 3600
+          description: |-
+            The lifetime of the token until its first use in seconds, at most 3600.
+            Uses the default of the node if 0 or omitted.
+          example: 300
+      description: Parameters for accepting a migration on the destination node.
+    Instances.AcceptInstanceMigrationsResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          allOf:
+            - $ref: '#/components/schemas/Common.ResponseStatus'
+          description: The status of the response.
+        message:
+          type: string
+          description: An optional message providing additional information about the status.
+        data:
+          type: object
+          properties:
+            instances:
+              type: array
+              items:
+                $ref: '#/components/schemas/Instances.AcceptInstanceMigrationsResponseItem'
+          description: The response data for this request.
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Common.ResponseError'
+          description: A list of errors which may have occurred during the request.
+        op_time_us:
+          type: integer
+          format: uint64
+          description: The operation time in microseconds.
+      description: The response message for accepting migrations.
+    Instances.AcceptInstanceMigrationsResponseItem:
+      type: object
+      required:
+        - url
+        - token
+        - ttl_s
+      properties:
+        status:
+          allOf:
+            - $ref: '#/components/schemas/Common.ResponseStatus'
+          description: Indicates whether the operation was successful for this item.
+        message:
+          type: string
+          description: An optional message providing additional information.
+        error:
+          type: integer
+          format: int32
+          description: An optional error code.
+        uuid:
+          type: string
+          format: uuid
+          description: The UUID of the instance the token is valid for, if one was given.
+        url:
+          type: string
+          description: The migration URL of this node, to pass to the migrate request.
+          example: https://node-2.example.com:4430
+        token:
+          type: string
+          description: The token for the migration, to pass to the migrate request.
+        ttl_s:
+          type: integer
+          format: int32
+          description: The lifetime of the token until its first use in seconds.
+          example: 300
+      description: Per-item result for an accept migrations operation.
     Instances.CheckpointAutokill:
       type: object
       properties:
@@ -4279,7 +4604,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -4972,7 +5296,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5046,10 +5369,18 @@ components:
         timeout_s:
           type: integer
           format: int64
+          minimum: -1
           description: |-
             Timeout in seconds to wait for the template instances to be created.
-            A value of -1 means to wait indefinitely until the instance reaches the
-            desired state. No wait performed for a value of 0.
+            No wait is performed for a value of 0, which is the default. The wait is
+            capped at the platform's maximum API timeout (60 seconds by default);
+            larger values are rejected, and a value of -1 waits for that maximum. If
+            several instances are converted in one request, the shortest positive
+            timeout applies to all of them.
+
+            Reaching the timeout is not an HTTP error: the response carries the
+            message `Operation timed out`, and each instance that has not become a
+            template yet is reported with its current `state` and an `error` status.
           example: 2
         autokill:
           allOf:
@@ -5060,7 +5391,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5127,7 +5457,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5194,9 +5523,19 @@ components:
         timeout_s:
           type: integer
           format: int64
+          minimum: -1
           description: |-
-            Timeout in seconds to wait for the instance to be deleted. No wait
-            performed for a value of 0.
+            Timeout in seconds for a graceful stop before the deletion. The platform
+            asks the instance to shut down and waits until it has stopped, so the
+            instance can write its data to its volumes, and the volumes are free when
+            the request returns. If the timeout expires first, the platform stops the
+            instance forcefully. A value of -1 selects the platform's maximum API
+            timeout (60 seconds by default); larger values are rejected.
+
+            With 0, the default, the platform stops the instance forcefully at once
+            and does not wait. The instance can then lose data that it has not yet
+            written to its volumes, and the volumes stay in use for a short time
+            after the request returns.
           example: 2
         dont_retain:
           type: boolean
@@ -5219,9 +5558,19 @@ components:
         timeout_s:
           type: integer
           format: int64
+          minimum: -1
           description: |-
-            Timeout in seconds to wait for the instance to be deleted. No wait
-            performed for a value of 0.
+            Timeout in seconds for a graceful stop before the deletion. The platform
+            asks the instance to shut down and waits until it has stopped, so the
+            instance can write its data to its volumes, and the volumes are free when
+            the request returns. If the timeout expires first, the platform stops the
+            instance forcefully. A value of -1 selects the platform's maximum API
+            timeout (60 seconds by default); larger values are rejected.
+
+            With 0, the default, the platform stops the instance forcefully at once
+            and does not wait. The instance can then lose data that it has not yet
+            written to its volumes, and the volumes stay in use for a short time
+            after the request returns.
           example: 2
         dont_retain:
           type: boolean
@@ -5235,7 +5584,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5303,7 +5651,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5367,7 +5714,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5436,7 +5782,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5508,7 +5853,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5625,7 +5969,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5784,7 +6127,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -5817,7 +6159,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -6371,6 +6712,12 @@ components:
             `stop`, `delete`, or `exec`) to perform at matching times. When the
             action is `exec`, the `args` field of the schedule specifies the command
             to run inside the instance.
+        migration:
+          allOf:
+            - $ref: '#/components/schemas/Instances.InstanceMigration'
+          description: |-
+            The migration of the instance, if it migrates or waits to migrate. Only
+            present for users with the `migration` permission.
         autokill:
           allOf:
             - $ref: '#/components/schemas/Instances.InstanceAutokill'
@@ -6496,6 +6843,61 @@ components:
             `<vendor>:<device>`.
           example: 10de:1eb8
       description: A GPU attached to the instance.
+    Instances.InstanceMigration:
+      type: object
+      required:
+        - state
+      properties:
+        incoming:
+          type: boolean
+          description: |-
+            Whether the instance is the copy of an incoming migration. Only present
+            on the destination node.
+          example: true
+        destination:
+          type: string
+          description: The migration URL of the destination. Only present on the source node.
+          example: https://node-2.example.com:4430
+        state:
+          allOf:
+            - $ref: '#/components/schemas/Instances.InstanceMigrationState'
+          description: The phase of the migration.
+          example: copying
+        total_bytes:
+          type: integer
+          format: uint64
+          description: |-
+            The size of the files the migration copies in bytes, including the holes
+            of sparse files. Only present once the migration knows the files.
+          example: 1073741824
+        copied_bytes:
+          type: integer
+          format: uint64
+          description: |-
+            The bytes of these files that have been copied. Only present together
+            with total_bytes.
+          example: 536870912
+      description: The migration of an instance.
+    Instances.InstanceMigrationState:
+      type: string
+      enum:
+        - waiting
+        - queued
+        - copying
+        - syncing
+        - committing
+        - aborting
+      description: |-
+        The phase of the migration of an instance.
+
+        | Phase        | Description |
+        |--------------|-------------|
+        | `waiting`    | The instance is starting, stopping or draining, and the migration waits until it has started or stopped. |
+        | `queued`     | The migration waits for a transfer slot on the source node. The instance can still be started, stopped and changed. |
+        | `copying`    | The instance and the files of its volumes are copied to the destination. |
+        | `syncing`    | The running instance is transferred to the destination. |
+        | `committing` | The migration is being committed. |
+        | `aborting`   | The migration is being aborted. |
     Instances.InstanceNetworkInterface:
       type: object
       required:
@@ -6564,6 +6966,12 @@ components:
           description: |-
             The name of the node the resource is placed on. Only present on metros
             that span multiple nodes.
+        instance:
+          allOf:
+            - $ref: '#/components/schemas/Instances.InstanceNetworkInterfaceRelayInstance'
+          description: |-
+            The instance the relay interface is attached to. Omitted if the interface
+            is not attached to an instance.
         relay_dns:
           type: boolean
           description: |-
@@ -6571,6 +6979,25 @@ components:
             Defaults to true.
           example: true
       description: An object that routes all traffic through another interface.
+    Instances.InstanceNetworkInterfaceRelayInstance:
+      type: object
+      required:
+        - uuid
+        - name
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: UUID of the instance the relay interface is attached to.
+        name:
+          type: string
+          description: Name of the instance the relay interface is attached to.
+        node:
+          type: string
+          description: |-
+            The name of the node the resource is placed on. Only present on metros
+            that span multiple nodes.
+      description: The instance that a relay interface is attached to.
     Instances.InstancePendingUpdate:
       type: object
       required:
@@ -6915,6 +7342,134 @@ components:
             it is deleted. A value of 0 disables template autokill.
           example: 60000
       description: Automatic delete-on-idle configuration for the template instance.
+    Instances.MigrateInstanceByUUIDRequestBody:
+      type: object
+      required:
+        - destination
+      properties:
+        destination:
+          allOf:
+            - $ref: '#/components/schemas/Instances.MigrateInstanceDestination'
+          description: The destination, as returned by its accept request.
+        timeout_s:
+          type: integer
+          format: int64
+          description: |-
+            Timeout in seconds to wait for the migration to end. No wait if 0
+            (default). Use -1 for the largest possible value.
+
+            A migration that waits in the queue or for the instance to start or
+            stop has not ended. If the timeout expires first, the request fails
+            with a timeout and the instance reports the state of its migration.
+            The migration goes on.
+          example: 60
+      description: Parameters for migrating the instance to another node.
+    Instances.MigrateInstanceDestination:
+      type: object
+      required:
+        - url
+        - token
+      properties:
+        url:
+          type: string
+          description: The migration URL that the destination returned.
+          example: https://node-2.example.com:4430
+        token:
+          type: string
+          description: The token that the destination returned.
+      description: The destination of a migration, as issued by its accept request.
+    Instances.MigrateInstancesRequestItem:
+      type: object
+      required:
+        - destination
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          description: The UUID of the resource.
+        name:
+          type: string
+          description: The name of the resource.
+        destination:
+          allOf:
+            - $ref: '#/components/schemas/Instances.MigrateInstanceDestination'
+          description: The destination, as returned by its accept request.
+        timeout_s:
+          type: integer
+          format: int64
+          description: |-
+            Timeout in seconds to wait for the migration to end. No wait if 0
+            (default). Use -1 for the largest possible value.
+
+            A migration that waits in the queue or for the instance to start or
+            stop has not ended. If the timeout expires first, the request fails
+            with a timeout and the instance reports the state of its migration.
+            The migration goes on.
+          example: 60
+      description: A single request item to migrate an instance.
+    Instances.MigrateInstancesResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          allOf:
+            - $ref: '#/components/schemas/Common.ResponseStatus'
+          description: The status of the response.
+        message:
+          type: string
+          description: An optional message providing additional information about the status.
+        data:
+          type: object
+          properties:
+            instances:
+              type: array
+              items:
+                $ref: '#/components/schemas/Instances.MigrateInstancesResponseMigratedInstance'
+          description: The response data for this request.
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Common.ResponseError'
+          description: A list of errors which may have occurred during the request.
+        op_time_us:
+          type: integer
+          format: uint64
+          description: The operation time in microseconds.
+      description: |-
+        The response message for migrating one or more instance(s) given their
+        UUID(s) or name(s).
+    Instances.MigrateInstancesResponseMigratedInstance:
+      type: object
+      required:
+        - uuid
+        - name
+      properties:
+        status:
+          allOf:
+            - $ref: '#/components/schemas/Common.ResponseStatus'
+          description: Indicates whether the operation was successful for this item.
+        message:
+          type: string
+          description: An optional message providing additional information.
+        error:
+          type: integer
+          format: int32
+          description: An optional error code.
+        uuid:
+          type: string
+          format: uuid
+          description: The UUID of the resource.
+        name:
+          type: string
+          description: The human-readable name of the resource.
+        migration:
+          allOf:
+            - $ref: '#/components/schemas/Instances.InstanceMigration'
+          description: |-
+            The migration of the instance. Present if the request did not wait,
+            or if the wait timed out.
+      description: Per-item result for a migrate instances operation.
     Instances.MutableCheckpointInstanceOperation:
       type: string
       enum:
@@ -7081,11 +7636,15 @@ components:
           type: array
           items:
             type: string
+          minItems: 1
+          maxItems: 128
           description: |-
             The command to execute when the action is `exec`.
 
-            Required when `action` is `SCHEDULE_ACTION_EXEC`, ignored otherwise.
-            Each element is a separate argument; the first element is the executable.
+            Required and non-empty when `action` is `exec`, and rejected for any
+            other action, even when empty. Each element is a separate argument; the
+            first element is the executable. At most 128 arguments, and the encoded
+            command must fit in 1024 bytes.
           example:
             - /bin/sh
             - -c
@@ -7110,6 +7669,21 @@ components:
 
         Example: `*-*-* 09:00:00` - Every day at 09:00 UTC
         Example: `Sat,Sun *-*-* 20:00:00` - Every Saturday and Sunday at 20:00 UTC
+      oneOf:
+        - properties:
+            action:
+              enum:
+                - exec
+          required:
+            - args
+        - properties:
+            action:
+              not:
+                enum:
+                  - exec
+          not:
+            required:
+              - args
     Instances.ScheduleAction:
       type: string
       enum:
@@ -7207,7 +7781,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -7280,8 +7853,10 @@ components:
       properties:
         force:
           type: boolean
-          description: Whether to immediately force stop the instance.
-          example: true
+          description: |-
+            Whether to immediately force stop the instance. Cannot be combined with
+            a non-zero `drain_timeout_ms`.
+          example: false
         drain_timeout_ms:
           type: integer
           format: uint64
@@ -7292,7 +7867,9 @@ components:
             phase. The instance is stopped when the last
             connection has been closed or the timeout expired.
             The maximum timeout may vary. Use -1 for the
-            largest possible value. Ignored if force is set.
+            largest possible value. Must be 0 or omitted if
+            force is set; any other value, including -1, is
+            rejected.
 
             Note: This endpoint does not block. Use the wait
             endpoint for the instance to reach the stopped
@@ -7315,6 +7892,18 @@ components:
             Can only be used in conjunction with force.
           example: false
       description: Parameters for stopping the instance.
+      not:
+        required:
+          - force
+          - drain_timeout_ms
+        properties:
+          force:
+            enum:
+              - true
+          drain_timeout_ms:
+            not:
+              enum:
+                - 0
     Instances.StopInstancesRequestItem:
       type: object
       properties:
@@ -7327,8 +7916,10 @@ components:
           description: The name of the resource.
         force:
           type: boolean
-          description: Whether to immediately force stop the instance.
-          example: true
+          description: |-
+            Whether to immediately force stop the instance. Cannot be combined with
+            a non-zero `drain_timeout_ms`.
+          example: false
         drain_timeout_ms:
           type: integer
           format: uint64
@@ -7339,7 +7930,9 @@ components:
             phase. The instance is stopped when the last
             connection has been closed or the timeout expired.
             The maximum timeout may vary. Use -1 for the
-            largest possible value. Ignored if force is set.
+            largest possible value. Must be 0 or omitted if
+            force is set; any other value, including -1, is
+            rejected.
 
             Note: This endpoint does not block. Use the wait
             endpoint for the instance to reach the stopped
@@ -7362,11 +7955,22 @@ components:
             Can only be used in conjunction with force.
           example: false
       description: A single request item to stop an instance.
+      not:
+        required:
+          - force
+          - drain_timeout_ms
+        properties:
+          force:
+            enum:
+              - true
+          drain_timeout_ms:
+            not:
+              enum:
+                - 0
     Instances.StopInstancesResponse:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -7470,7 +8074,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -7619,7 +8222,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -7777,7 +8379,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -7906,7 +8507,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -7971,8 +8571,6 @@ components:
       description: Per-item result for an update template instances operation.
     Instances.WaitInstanceByUUIDRequestBody:
       type: object
-      required:
-        - state
       properties:
         state:
           allOf:
@@ -7981,21 +8579,32 @@ components:
         timeout_ms:
           type: integer
           format: int64
+          minimum: -1
           description: |-
             Deprecated: Use `timeout_s` instead. Timeout in milliseconds to
             wait for the instance to reach the desired state. If `timeout_s` is
             not set, this value is converted by rounding up to the next full
-            second. A value of -1 means to wait indefinitely.
+            second. A value of -1 selects the platform's maximum API timeout
+            (60000 ms by default); larger values are rejected.
           deprecated: true
           example: 450
         timeout_s:
           type: integer
           format: int64
+          minimum: -1
           description: |-
             Timeout in seconds to wait for the instance to reach the desired
-            state. If the timeout is reached, the request will fail with an
-            error. A value of -1 means to wait indefinitely until the instance
-            reaches the desired state. No wait performed for a value of 0.
+            state. Every wait is capped at the platform's maximum API timeout
+            (60 seconds by default); larger values are rejected. A value of 0 or
+            -1, or omitting the timeout, waits for that maximum; there is no way
+            to wait indefinitely or to skip the wait. If several instances are
+            waited for in one request, the shortest positive timeout applies to
+            all of them.
+
+            Reaching the timeout is not an HTTP error: the response carries the
+            message `Operation timed out`, and each instance that has not reached
+            the desired state is reported with its current `state` and an `error`
+            status.
           example: 2
       description: Wait parameters.
     Instances.WaitInstancesRequestItem:
@@ -8015,28 +8624,38 @@ components:
         timeout_ms:
           type: integer
           format: int64
+          minimum: -1
           description: |-
             Deprecated: Use `timeout_s` instead. Timeout in milliseconds to
             wait for the instance to reach the desired state. If `timeout_s` is
             not set, this value is converted by rounding up to the next full
-            second. A value of -1 means to wait indefinitely.
+            second. A value of -1 selects the platform's maximum API timeout
+            (60000 ms by default); larger values are rejected.
           deprecated: true
           example: 450
         timeout_s:
           type: integer
           format: int64
+          minimum: -1
           description: |-
             Timeout in seconds to wait for the instance to reach the desired
-            state. If the timeout is reached, the request will fail with an
-            error. A value of -1 means to wait indefinitely until the instance
-            reaches the desired state. No wait performed for a value of 0.
+            state. Every wait is capped at the platform's maximum API timeout
+            (60 seconds by default); larger values are rejected. A value of 0 or
+            -1, or omitting the timeout, waits for that maximum; there is no way
+            to wait indefinitely or to skip the wait. If several instances are
+            waited for in one request, the shortest positive timeout applies to
+            all of them.
+
+            Reaching the timeout is not an HTTP error: the response carries the
+            message `Operation timed out`, and each instance that has not reached
+            the desired state is reported with its current `state` and an `error`
+            status.
           example: 2
       description: A single request item to wait for an instance's state.
     Instances.WaitInstancesResponse:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -8129,7 +8748,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -8293,7 +8911,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -8324,7 +8941,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -8413,7 +9029,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -8743,7 +9358,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -8899,7 +9513,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -8987,7 +9600,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9150,7 +9762,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9341,7 +9952,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9459,7 +10069,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9528,7 +10137,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9644,7 +10252,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9711,7 +10318,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9775,7 +10381,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9865,7 +10470,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9929,7 +10533,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -9962,7 +10565,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -10103,7 +10705,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:
@@ -10250,7 +10851,6 @@ components:
       type: object
       required:
         - status
-        - op_time_us
       properties:
         status:
           allOf:

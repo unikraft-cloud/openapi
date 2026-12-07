@@ -846,6 +846,13 @@
             },
             "description": "The warnings that were raised."
           },
+          "usage": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/StepUsage"
+            },
+            "description": "What the steps of a solve used, by the digest of their vertex. It comes\nonce the solve is done, on a line of its own, and only has the steps that\nran a command."
+          },
           "result": {
             "allOf": [
               {
@@ -1733,6 +1740,47 @@
           }
         },
         "description": "A source file a warning points into."
+      },
+      "StepUsage": {
+        "type": "object",
+        "required": [
+          "cpu_nanos",
+          "peak_memory_bytes",
+          "memory_bytes",
+          "read_bytes",
+          "write_bytes"
+        ],
+        "properties": {
+          "cpu_nanos": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The CPU time of the step, in nanoseconds."
+          },
+          "peak_memory_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The most memory the step held at once, in bytes."
+          },
+          "memory_bytes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The memory the step held each time buildkit sampled it, in bytes."
+          },
+          "read_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The bytes the step read from disk."
+          },
+          "write_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The bytes the step wrote to disk."
+          }
+        },
+        "description": "What a step of the build used while it ran."
       },
       "Vertex": {
         "type": "object",

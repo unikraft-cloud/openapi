@@ -6699,7 +6699,7 @@
                 "$ref": "#/components/schemas/Instances.ImageSpec"
               }
             ],
-            "description": "The image to use for the instance.\n\nEither an image or a template must be specified. Accepts either a plain\nimage reference string (`\"nginx:latest\"`) or an object carrying additional\npull configuration (`{\"url\": \"nginx:latest\", \"pull_policy\": \"always\"}`)."
+            "description": "The image to use for the instance.\n\nEither an image or a template must be specified. Accepts either a plain\nimage reference string (`\"nginx:latest\"`) or an object carrying additional\npull configuration (`{\"url\": \"nginx:latest\", \"pull_policy\": \"always\"}`).\n\nThe create request checks only that the reference is well-formed. The\nplatform pulls the image in the background, so a reference to an image\nthat does not exist is reported when the instance starts: the instance\nstops with `stop_code` 1 (`NOMEDIUM`)."
           },
           "args": {
             "type": "array",
@@ -6777,7 +6777,7 @@
                 "$ref": "#/components/schemas/Instances.CreateInstanceScaleToZero"
               }
             ],
-            "description": "Scale-to-zero configuration for the instance. Requires\n`service_group` to be set. Cannot be combined with the\n`delete-on-stop` feature."
+            "description": "Scale-to-zero configuration for the instance. Cannot be combined with\nthe `delete-on-stop` feature. Without a `service_group`, the instance\ntakes no external traffic: internal traffic to its private IP or\nprivate FQDN wakes it up, as does an explicit start."
           },
           "vcpus": {
             "type": "integer",
@@ -10023,8 +10023,9 @@
           },
           "drain_timeout_ms": {
             "type": "integer",
-            "format": "uint64",
-            "description": "Timeout for draining connections in milliseconds.\nNo draining will occur if set to 0. The instance\ndoes not receive new connections in the draining\nphase. The instance is stopped when the last\nconnection has been closed or the timeout expired.\nThe maximum timeout may vary. Use -1 for the\nlargest possible value. Must be 0 or omitted if\nforce is set; any other value, including -1, is\nrejected.\n\nNote: This endpoint does not block. Use the wait\nendpoint for the instance to reach the stopped\nstate.",
+            "format": "int64",
+            "minimum": -1,
+            "description": "Timeout for draining connections in milliseconds.\nNo draining will occur if set to 0. The instance\ndoes not receive new connections in the draining\nphase. The instance is stopped when the last\nconnection has been closed or the timeout expired.\nThe maximum timeout may vary. Use -1 for the\nlargest possible value. Values below -1 are\nrejected.\n\nA forced stop does not drain: with `force` set,\n`drain_timeout_ms` must be 0 or omitted, and any\nother value is rejected, -1 included.\n\nNote: This endpoint does not block. Use the wait\nendpoint for the instance to reach the stopped\nstate.",
             "example": 550
           },
           "quick": {
@@ -10084,8 +10085,9 @@
           },
           "drain_timeout_ms": {
             "type": "integer",
-            "format": "uint64",
-            "description": "Timeout for draining connections in milliseconds.\nNo draining will occur if set to 0. The instance\ndoes not receive new connections in the draining\nphase. The instance is stopped when the last\nconnection has been closed or the timeout expired.\nThe maximum timeout may vary. Use -1 for the\nlargest possible value. Must be 0 or omitted if\nforce is set; any other value, including -1, is\nrejected.\n\nNote: This endpoint does not block. Use the wait\nendpoint for the instance to reach the stopped\nstate.",
+            "format": "int64",
+            "minimum": -1,
+            "description": "Timeout for draining connections in milliseconds.\nNo draining will occur if set to 0. The instance\ndoes not receive new connections in the draining\nphase. The instance is stopped when the last\nconnection has been closed or the timeout expired.\nThe maximum timeout may vary. Use -1 for the\nlargest possible value. Values below -1 are\nrejected.\n\nA forced stop does not drain: with `force` set,\n`drain_timeout_ms` must be 0 or omitted, and any\nother value is rejected, -1 included.\n\nNote: This endpoint does not block. Use the wait\nendpoint for the instance to reach the stopped\nstate.",
             "example": 550
           },
           "quick": {
@@ -10234,8 +10236,9 @@
         "properties": {
           "drain_timeout_ms": {
             "type": "integer",
-            "format": "uint64",
-            "description": "Timeout for draining connections in milliseconds. No draining\nwill occur if set to 0. Use -1 for the largest possible value.",
+            "format": "int64",
+            "minimum": -1,
+            "description": "Timeout for draining connections in milliseconds. No draining\nwill occur if set to 0. Use -1 for the largest possible value;\nvalues below -1 are rejected.",
             "example": 550
           }
         },
@@ -10255,8 +10258,9 @@
           },
           "drain_timeout_ms": {
             "type": "integer",
-            "format": "uint64",
-            "description": "Timeout for draining connections in milliseconds. No draining\nwill occur if set to 0. Use -1 for the largest possible value.",
+            "format": "int64",
+            "minimum": -1,
+            "description": "Timeout for draining connections in milliseconds. No draining\nwill occur if set to 0. Use -1 for the largest possible value;\nvalues below -1 are rejected.",
             "example": 550
           }
         },
@@ -10380,8 +10384,7 @@
       "Instances.UpdateCheckpointInstanceByUUIDRequestBody": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "id": {
@@ -10404,7 +10407,7 @@
                 "$ref": "#/components/schemas/Instances.MutableCheckpointInstanceOperation"
               }
             ],
-            "description": "The operation to perform on the property.",
+            "description": "The operation to perform on the property. Defaults to `set`.",
             "example": "add"
           },
           "value": {
@@ -10416,8 +10419,7 @@
       "Instances.UpdateCheckpointInstancesRequestItem": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "uuid": {
@@ -10449,7 +10451,7 @@
                 "$ref": "#/components/schemas/Instances.MutableCheckpointInstanceOperation"
               }
             ],
-            "description": "The operation to perform on the property.",
+            "description": "The operation to perform on the property. Defaults to `set`.",
             "example": "add"
           },
           "value": {
@@ -10552,8 +10554,7 @@
       "Instances.UpdateInstanceByUUIDRequestBody": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "id": {
@@ -10575,7 +10576,7 @@
                 "$ref": "#/components/schemas/Instances.MutableInstanceOperation"
               }
             ],
-            "description": "The operation to perform on the property."
+            "description": "The operation to perform on the property. Defaults to `set`."
           },
           "value": {
             "description": "The value for the update operation. The type depends on the property and operation:\n- For \"image\": image reference string, or object with image url,\ncredentials, headers and pull policy\n- For \"args\": string or array of strings\n- For \"env\": object (for SET/ADD) or string/array of strings (for DEL)\n- For \"memory_mb\": integer\n- For \"vcpus\": integer\n- For \"scale_to_zero\": object with cooldown_time_ms, policy, and stateful fields\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean\n- For \"schedules\": array of schedule objects (with name, when, action, and optional args fields)\nfor SET/ADD, or array of schedule names for DEL. Use action \"exec\" together with args to\nexecute a command at the scheduled time.\n- For \"autokill\": object with time_ms and num_requests fields\n- For \"hostname\": string (valid DNS label)\n- For \"roms\": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL\n- For \"plugins\": array of plugin objects (with name, image, and optional config and\nauthorization fields) for SET/ADD. The deprecated `rom` field is accepted in place of `image`.\n- For \"dependencies\": array of instance identifiers (name or UUID)\n- For \"sched_priority\": SchedPriority enum value (\"normal\", \"medium\", \"high\", \"admin\")\n- For \"annotations\": object (for SET/ADD) or string/array of strings (for DEL)"
@@ -10585,8 +10586,7 @@
       "Instances.UpdateInstancesRequestItem": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "uuid": {
@@ -10617,7 +10617,7 @@
                 "$ref": "#/components/schemas/Instances.MutableInstanceOperation"
               }
             ],
-            "description": "The operation to perform on the property."
+            "description": "The operation to perform on the property. Defaults to `set`."
           },
           "value": {
             "description": "The value for the update operation. The type depends on the property and operation:\n- For \"image\": image reference string, or object with image url,\ncredentials, headers and pull policy\n- For \"args\": string or array of strings\n- For \"env\": object (for SET/ADD) or string/array of strings (for DEL)\n- For \"memory_mb\": integer\n- For \"vcpus\": integer\n- For \"scale_to_zero\": object with cooldown_time_ms, policy, and stateful fields\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean\n- For \"schedules\": array of schedule objects (with name, when, action, and optional args fields)\nfor SET/ADD, or array of schedule names for DEL. Use action \"exec\" together with args to\nexecute a command at the scheduled time.\n- For \"autokill\": object with time_ms and num_requests fields\n- For \"hostname\": string (valid DNS label)\n- For \"roms\": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL\n- For \"plugins\": array of plugin objects (with name, image, and optional config and\nauthorization fields) for SET/ADD. The deprecated `rom` field is accepted in place of `image`.\n- For \"dependencies\": array of instance identifiers (name or UUID)\n- For \"sched_priority\": SchedPriority enum value (\"normal\", \"medium\", \"high\", \"admin\")\n- For \"annotations\": object (for SET/ADD) or string/array of strings (for DEL)"
@@ -11170,7 +11170,7 @@
             "items": {
               "$ref": "#/components/schemas/Services.Service"
             },
-            "description": "Services to expose. At least one service is required."
+            "description": "Services to expose. The list may be empty: a service group without\nservices takes no external traffic, and services can be added later\nwith an update."
           },
           "domains": {
             "type": "array",
@@ -11633,8 +11633,7 @@
       "Services.UpdateServiceGroupByUUIDRequestBody": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "id": {
@@ -11656,18 +11655,17 @@
                 "$ref": "#/components/schemas/Services.MutableServiceGroupOperation"
               }
             ],
-            "description": "The operation to perform."
+            "description": "The operation to perform. Defaults to `set`."
           },
           "value": {
-            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"image\": string\n- For \"args\": string or array of strings\n- For \"env\": object (for SET/ADD) or string/array of strings (for DEL)\n- For \"memory_mb\": integer\n- For \"vcpus\": integer\n- For \"scale_to_zero\": object with cooldown_time_ms, policy, and stateful fields\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean\n- For \"schedules\": array of schedule objects (with name, when, action, and optional args fields).\nUse action \"exec\" together with args to execute a command at the scheduled time.\n- For \"autokill\": object with time_ms and num_requests fields\n- For \"hostname\": string (valid DNS label)\n- For \"roms\": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL\n- For \"dependencies\": array of instance identifiers (name or UUID)\n- For \"sched_priority\": SchedPriority enum value (\"normal\", \"medium\", \"high\", \"admin\")"
+            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"services\": array of service objects, as in `services` of the create\nrequest. SET replaces all services, ADD adds them, and DEL removes the services\nwith the given port and protocol, skipping those the group does not have.\n- For \"domains\": array of domain objects, as in `domains` of the create request.\nSET replaces all domains, ADD adds them, and DEL removes the domains with the given name,\nskipping those the group does not have.\n- For \"soft_limit\": integer from 1 to 65535 (SET only)\n- For \"hard_limit\": integer from 1 to 65535 (SET only)\n- For \"autokill\": object with time_ms field (SET only)"
           }
         }
       },
       "Services.UpdateServiceGroupsRequestItem": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "uuid": {
@@ -11698,10 +11696,10 @@
                 "$ref": "#/components/schemas/Services.MutableServiceGroupOperation"
               }
             ],
-            "description": "The operation to perform."
+            "description": "The operation to perform. Defaults to `set`."
           },
           "value": {
-            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"image\": string\n- For \"args\": string or array of strings\n- For \"env\": object (for SET/ADD) or string/array of strings (for DEL)\n- For \"memory_mb\": integer\n- For \"vcpus\": integer\n- For \"scale_to_zero\": object with cooldown_time_ms, policy, and stateful fields\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean\n- For \"schedules\": array of schedule objects (with name, when, action, and optional args fields).\nUse action \"exec\" together with args to execute a command at the scheduled time.\n- For \"autokill\": object with time_ms and num_requests fields\n- For \"hostname\": string (valid DNS label)\n- For \"roms\": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL\n- For \"dependencies\": array of instance identifiers (name or UUID)\n- For \"sched_priority\": SchedPriority enum value (\"normal\", \"medium\", \"high\", \"admin\")"
+            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"services\": array of service objects, as in `services` of the create\nrequest. SET replaces all services, ADD adds them, and DEL removes the services\nwith the given port and protocol, skipping those the group does not have.\n- For \"domains\": array of domain objects, as in `domains` of the create request.\nSET replaces all domains, ADD adds them, and DEL removes the domains with the given name,\nskipping those the group does not have.\n- For \"soft_limit\": integer from 1 to 65535 (SET only)\n- For \"hard_limit\": integer from 1 to 65535 (SET only)\n- For \"autokill\": object with time_ms field (SET only)"
           }
         },
         "description": "A single update operation to be applied to a service group."
@@ -13397,8 +13395,7 @@
       "Volumes.UpdateTemplateVolumeByUUIDRequestBody": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "id": {
@@ -13420,18 +13417,17 @@
                 "$ref": "#/components/schemas/Volumes.MutableTemplateVolumeOperation"
               }
             ],
-            "description": "The operation to perform."
+            "description": "The operation to perform. Defaults to `set`."
           },
           "value": {
-            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"image\": string\n- For \"args\": string or array of strings\n- For \"env\": object (for SET/ADD) or string/array of strings (for DEL)\n- For \"memory_mb\": integer\n- For \"vcpus\": integer\n- For \"scale_to_zero\": object with cooldown_time_ms, policy, and stateful fields\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean\n- For \"schedules\": array of schedule objects (with name, when, action, and optional args fields).\nUse action \"exec\" together with args to execute a command at the scheduled time.\n- For \"autokill\": object with time_ms and num_requests fields\n- For \"hostname\": string (valid DNS label)\n- For \"roms\": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL\n- For \"dependencies\": array of instance identifiers (name or UUID)\n- For \"sched_priority\": SchedPriority enum value (\"normal\", \"medium\", \"high\", \"admin\")"
+            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean (SET only)"
           }
         }
       },
       "Volumes.UpdateTemplateVolumesRequestItem": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "uuid": {
@@ -13462,10 +13458,10 @@
                 "$ref": "#/components/schemas/Volumes.MutableTemplateVolumeOperation"
               }
             ],
-            "description": "The operation to perform."
+            "description": "The operation to perform. Defaults to `set`."
           },
           "value": {
-            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"image\": string\n- For \"args\": string or array of strings\n- For \"env\": object (for SET/ADD) or string/array of strings (for DEL)\n- For \"memory_mb\": integer\n- For \"vcpus\": integer\n- For \"scale_to_zero\": object with cooldown_time_ms, policy, and stateful fields\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean\n- For \"schedules\": array of schedule objects (with name, when, action, and optional args fields).\nUse action \"exec\" together with args to execute a command at the scheduled time.\n- For \"autokill\": object with time_ms and num_requests fields\n- For \"hostname\": string (valid DNS label)\n- For \"roms\": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL\n- For \"dependencies\": array of instance identifiers (name or UUID)\n- For \"sched_priority\": SchedPriority enum value (\"normal\", \"medium\", \"high\", \"admin\")"
+            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean (SET only)"
           }
         },
         "description": "A single update operation to be applied to a template volume."
@@ -13563,8 +13559,7 @@
       "Volumes.UpdateVolumeByUUIDRequestBody": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "id": {
@@ -13586,18 +13581,17 @@
                 "$ref": "#/components/schemas/Volumes.MutableVolumeOperation"
               }
             ],
-            "description": "The operation to perform."
+            "description": "The operation to perform. Defaults to `set`."
           },
           "value": {
-            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"image\": string\n- For \"args\": string or array of strings\n- For \"env\": object (for SET/ADD) or string/array of strings (for DEL)\n- For \"memory_mb\": integer\n- For \"vcpus\": integer\n- For \"scale_to_zero\": object with cooldown_time_ms, policy, and stateful fields\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean\n- For \"schedules\": array of schedule objects (with name, when, action, and optional args fields).\nUse action \"exec\" together with args to execute a command at the scheduled time.\n- For \"autokill\": object with time_ms and num_requests fields\n- For \"hostname\": string (valid DNS label)\n- For \"roms\": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL\n- For \"dependencies\": array of instance identifiers (name or UUID)\n- For \"sched_priority\": SchedPriority enum value (\"normal\", \"medium\", \"high\", \"admin\")"
+            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"size_mb\": integer, the new size in MiB (SET only). Only volumes on a\nfilesystem that the host shares as a directory (such as `virtiofs`) can be\nresized, and not volumes created with `host_path`. For any other volume\n(such as `ext4`), the update fails with \"Resizing volume not supported\".\nThe new size cannot be below the space the volume uses.\n- For \"tags\": array of strings\n- For \"quota_policy\": VolumeQuotaPolicy enum value (\"static\", \"dynamic\") (SET only)\n- For \"delete_lock\": boolean (SET only)"
           }
         }
       },
       "Volumes.UpdateVolumesRequestItem": {
         "type": "object",
         "required": [
-          "prop",
-          "op"
+          "prop"
         ],
         "properties": {
           "uuid": {
@@ -13628,10 +13622,10 @@
                 "$ref": "#/components/schemas/Volumes.MutableVolumeOperation"
               }
             ],
-            "description": "The operation to perform."
+            "description": "The operation to perform. Defaults to `set`."
           },
           "value": {
-            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"image\": string\n- For \"args\": string or array of strings\n- For \"env\": object (for SET/ADD) or string/array of strings (for DEL)\n- For \"memory_mb\": integer\n- For \"vcpus\": integer\n- For \"scale_to_zero\": object with cooldown_time_ms, policy, and stateful fields\n- For \"tags\": array of strings\n- For \"delete_lock\": boolean\n- For \"schedules\": array of schedule objects (with name, when, action, and optional args fields).\nUse action \"exec\" together with args to execute a command at the scheduled time.\n- For \"autokill\": object with time_ms and num_requests fields\n- For \"hostname\": string (valid DNS label)\n- For \"roms\": array of ROM objects (with name and image fields) for SET/ADD, or array of ROM names for DEL\n- For \"dependencies\": array of instance identifiers (name or UUID)\n- For \"sched_priority\": SchedPriority enum value (\"normal\", \"medium\", \"high\", \"admin\")"
+            "description": "The value for the update operation. The type depends on the property and operation:\n- For \"size_mb\": integer, the new size in MiB (SET only). Only volumes on a\nfilesystem that the host shares as a directory (such as `virtiofs`) can be\nresized, and not volumes created with `host_path`. For any other volume\n(such as `ext4`), the update fails with \"Resizing volume not supported\".\nThe new size cannot be below the space the volume uses.\n- For \"tags\": array of strings\n- For \"quota_policy\": VolumeQuotaPolicy enum value (\"static\", \"dynamic\") (SET only)\n- For \"delete_lock\": boolean (SET only)"
           }
         },
         "description": "A single update operation to be applied to a volume."

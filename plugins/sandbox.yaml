@@ -8,7 +8,7 @@ info:
     management of shell commands running inside the sandbox, and reading and
     writing files in the sandbox filesystem.
 
-    Every operation declares a single `default` response: the standard response
+    Every operation declares a `default` response: the standard response
     envelope, which carries the outcome of the request in `status`, the
     human-readable reason for a failure in `message` and the HTTP status code in
     `errors`. The HTTP status code itself distinguishes success from failure; the
@@ -16,10 +16,10 @@ info:
     endpoints which stream bytes rather than JSON (the raw command log and the
     raw file download) return their payload verbatim, unenveloped.
 
-    One endpoint is not an HTTP operation and so does not appear below:
-    `GET /commands/{uuid}/ws` upgrades to a WebSocket that streams a command's
-    output as it is produced and takes its input, `eof`, `resize` and `signal`
-    as frames. The frame contract is documented in the plugin's README.
+    `GET /commands/{uuid}/ws` also declares `101`: it upgrades to a WebSocket
+    that streams a command's output as it is produced and takes its input,
+    `eof`, `resize` and `signal` as frames. The frame contract is documented in
+    the plugin's README.
 tags:
   - name: fs
     x-displayName: Filesystem
@@ -161,6 +161,8 @@ paths:
         while the command runs, read as one stream with memory; unread output
         there is bounded (a quarter of the volume, 4 GiB at most, never into its
         last quarter), past which the command is held as without a volume.
+        This takes range parameters either as query or JSON body, with the former
+        being preferred in new code; sending both returns a `400`.
       parameters:
         - name: uuid
           in: path
@@ -168,6 +170,10 @@ paths:
           schema:
             type: string
             format: uuid
+        - $ref: '#/components/parameters/CommandLogsQueryParams.stdout_offset'
+        - $ref: '#/components/parameters/CommandLogsQueryParams.stdout_limit'
+        - $ref: '#/components/parameters/CommandLogsQueryParams.stderr_offset'
+        - $ref: '#/components/parameters/CommandLogsQueryParams.stderr_limit'
       responses:
         default:
           description: The requested parts of the two output streams.
@@ -431,6 +437,69 @@ paths:
             schema:
               $ref: '#/components/schemas/CommandWaitTimeoutRequest'
       deprecated: true
+  /commands/{uuid}/ws:
+    get:
+      operationId: FollowCommand
+      summary: Follow Command
+      description: |-
+        Follow a command over a WebSocket: what it has said from the given
+        offsets on, then everything new as it arrives, then its exit. The socket
+        also takes the command's input, `eof`, `resize` and `signal` as frames,
+        as the plugin's README describes. `404` is returned, with an empty body,
+        when no such command exists, and `400` when the request is not a
+        WebSocket upgrade or its query does not parse. What the other operations
+        answer with `410` or `416` is no HTTP status here: a command whose logs
+        were deleted, or an offset behind what was released (or past the end,
+        with `release`), gets the upgrade and then a `1008` close.
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: stdout
+          in: query
+          required: false
+          description: |-
+            The bytes of standard output the client already has. Omitted, from
+            where the stream starts: byte 0, or what is still available once some
+            was released.
+          schema:
+            type: integer
+            format: uint64
+          explode: false
+        - name: stderr
+          in: query
+          required: false
+          description: The same for standard error.
+          schema:
+            type: integer
+            format: uint64
+          explode: false
+        - name: release
+          in: query
+          required: false
+          description: |-
+            Release the offsets the session starts from, then each frame once sent,
+            as `POST .../logs/release` does. A frame still on its way when the
+            session drops is gone with it.
+          schema:
+            type: boolean
+          explode: false
+      responses:
+        '101':
+          description: |-
+            The switch to a WebSocket that follows a command. Its frames are the
+            plugin's contract, documented in its README, not this specification's.
+        default:
+          description: An unexpected error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmptyResponse'
+      tags:
+        - commands
   /fs/mkdir:
     post:
       operationId: CreateDirectory
@@ -487,7 +556,7 @@ paths:
         default:
           description: |-
             The contents of a file, returned verbatim and unenveloped. `404` is returned
-            when the file does not exist.
+            when the file does not exist, and `413` when it is over `max_size`.
           content:
             application/octet-stream:
               schema:
@@ -554,6 +623,50 @@ paths:
 security:
   - bearerToken: []
 components:
+  parameters:
+    CommandLogsQueryParams.stderr_limit:
+      name: stderr_limit
+      in: query
+      required: false
+      description: The maximum number of stderr bytes to return; same behavior as for stdout.
+      schema:
+        type: integer
+        format: uint64
+      explode: false
+    CommandLogsQueryParams.stderr_offset:
+      name: stderr_offset
+      in: query
+      required: false
+      description: The first byte of stderr to return; same behavior as for stdout.
+      schema:
+        type: integer
+        format: uint64
+      explode: false
+    CommandLogsQueryParams.stdout_limit:
+      name: stdout_limit
+      in: query
+      required: false
+      description: |-
+        The maximum number of stdout bytes to return; omitted, the rest of the stream.
+        A stream comes whole up to what memory can hold, a little over 18 MiB;
+        one longer than that, which only a volume allows, is answered in pages of
+        that size, `limit` or not.
+      schema:
+        type: integer
+        format: uint64
+      explode: false
+    CommandLogsQueryParams.stdout_offset:
+      name: stdout_offset
+      in: query
+      required: false
+      description: |-
+        The first byte of the stdout stream to return. Omitted, the stream from where
+        it starts: byte 0, or what is still available once some was released.
+        Given, it may not be below what was released: that is a `416`.
+      schema:
+        type: integer
+        format: uint64
+      explode: false
   schemas:
     CommandLineArgs:
       type: array
@@ -668,6 +781,7 @@ components:
       description: |-
         The (optional) request body limiting which parts of the output streams are
         returned. When omitted, both streams are returned in their entirety.
+      deprecated: true
     CommandLogsResponse:
       type: object
       required:
@@ -970,6 +1084,12 @@ components:
           type: string
           description: The absolute path of the file to read.
           example: /tmp/demo/file.txt
+        max_size:
+          type: integer
+          format: uint64
+          description: |-
+            (OPTIONAL) The most bytes the file may hold. A larger file is not read,
+            and `413` is returned. Any size by default.
       description: The request to read a file from the sandbox filesystem.
     ReadFileResponse:
       type: object
@@ -1000,7 +1120,7 @@ components:
           description: The operation time in microseconds.
       description: |-
         The response to reading a file. `500` is returned when the file could not be
-        read.
+        read, and `413` when it is over `max_size`.
     ResponseError:
       type: object
       required:
@@ -1264,17 +1384,38 @@ components:
       type: http
       scheme: bearer
 servers:
+  - url: https://api.fra.unikraft.cloud/v1/instances/{instance}/plugins/sandbox
+    description: Frankfurt, DE
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the sandbox.
+  - url: https://api.dal.unikraft.cloud/v1/instances/{instance}/plugins/sandbox
+    description: Dallas, TX, USA
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the sandbox.
+  - url: https://api.sin.unikraft.cloud/v1/instances/{instance}/plugins/sandbox
+    description: Singapore
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the sandbox.
+  - url: https://api.was.unikraft.cloud/v1/instances/{instance}/plugins/sandbox
+    description: Washington, DC, USA
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the sandbox.
+  - url: https://api.sfo.unikraft.cloud/v1/instances/{instance}/plugins/sandbox
+    description: San Francisco, CA, USA
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the instance running the sandbox.
   - url: http://localhost:7263
     description: A sandbox running locally, listening on its default port
     variables: {}
-  - url: https://api.{metro}.unikraft.cloud/v1/instances/{instance}/plugins/sandbox
-    description: The sandbox plugin route of an instance running on a Unikraft Cloud metro
-    variables:
-      metro:
-        default: ''
-        description: The metro the instance is running in, e.g. `fra`.
-      instance:
-        default: ''
-        description: The UUID or name of the instance running the sandbox.
 x-unikraft-plugin-rom: unikraft.io/plugins/sandbox
 x-unikraft-plugin-name: sandbox

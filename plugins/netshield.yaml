@@ -921,8 +921,11 @@ components:
             type: string
           description: |-
             (OPTIONAL) Hostnames, each with at most a single leading `*.` wildcard,
-            stored lowercased. Not addresses, which go in `networks`. Inbound: the
-            sandbox's private name, exactly one.
+            stored lowercased. Not addresses, which go in `networks`. `*` alone
+            allows every host on the policy's ports, and no other outbound policy
+            may use them. Inbound: the sandbox's private name, exactly one, or `*`
+            for every sandbox on a passthrough policy, stored as `0.0.0.0/0` in
+            `networks`.
         networks:
           type: array
           items:
@@ -1477,17 +1480,38 @@ components:
       type: http
       scheme: bearer
 servers:
+  - url: https://api.fra.unikraft.cloud/v1/instances/{instance}/plugins/netshield
+    description: Frankfurt, DE
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the shield instance.
+  - url: https://api.dal.unikraft.cloud/v1/instances/{instance}/plugins/netshield
+    description: Dallas, TX, USA
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the shield instance.
+  - url: https://api.sin.unikraft.cloud/v1/instances/{instance}/plugins/netshield
+    description: Singapore
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the shield instance.
+  - url: https://api.was.unikraft.cloud/v1/instances/{instance}/plugins/netshield
+    description: Washington, DC, USA
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the shield instance.
+  - url: https://api.sfo.unikraft.cloud/v1/instances/{instance}/plugins/netshield
+    description: San Francisco, CA, USA
+    variables:
+      instance:
+        default: 12345678-90ab-cdef-1234-567890abcdef
+        description: The UUID of the shield instance.
   - url: http://localhost:8080
     description: A control plane running locally, listening on its default port
     variables: {}
-  - url: https://api.{metro}.unikraft.cloud/v1/instances/{instance}/plugins/netshield
-    description: The netshield plugin route of a shield running on a Unikraft Cloud metro
-    variables:
-      metro:
-        default: ''
-        description: The metro the shield is running in, e.g. `fra`.
-      instance:
-        default: ''
-        description: The UUID or name of the shield instance.
 x-unikraft-plugin-rom: unikraft.io/plugins/netshield
 x-unikraft-plugin-name: netshield

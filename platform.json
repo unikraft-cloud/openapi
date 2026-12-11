@@ -2817,7 +2817,7 @@
       "post": {
         "operationId": "CreateAutoscaleConfigurationPolicy",
         "summary": "Create Autoscale Configuration Policy",
-        "description": "Add a new autoscale policy to a service group by UUID.",
+        "description": "Add autoscale policies to a service group by UUID.",
         "parameters": [
           {
             "name": "uuid",
@@ -2849,7 +2849,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Autoscale.CreateAutoscaleConfigurationPolicyRequest"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Autoscale.CreateAutoscaleConfigurationPolicyRequest"
+                }
               }
             }
           }
@@ -2857,8 +2860,8 @@
       },
       "get": {
         "operationId": "GetAutoscaleConfigurationPolicies",
-        "summary": "List Autoscale Configuration Policies",
-        "description": "List autoscale policies for a service group by UUID.",
+        "summary": "Get Autoscale Configuration Policies",
+        "description": "Get autoscale policies of a service group by name.\n\nName the policies either in the request body or as `name` query\nparameters, but not both. Without a body or query parameter, the request\nfails with \"Missing ID\"; an empty array returns no policies. To list all\npolicies of a service group, get its autoscale configuration, which\nincludes `policies`.",
         "parameters": [
           {
             "name": "uuid",
@@ -2867,6 +2870,18 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "description": "Names of the policies to get, as an alternative to the request body.\nCannot be combined with a body.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           }
         ],
@@ -2890,7 +2905,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Autoscale.GetAutoscaleConfigurationPolicyRequest"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Autoscale.GetAutoscaleConfigurationPolicyRequest"
+                }
               }
             }
           }
@@ -2899,7 +2917,7 @@
       "delete": {
         "operationId": "DeleteAutoscaleConfigurationPolicies",
         "summary": "Delete Autoscale Configuration Policies",
-        "description": "Delete autoscale policies for a service group by UUID.",
+        "description": "Delete autoscale policies of a service group by name.\n\nName the policies either in the request body or as `name` query\nparameters, but not both. Without a body or query parameter, the request\nfails with \"Missing ID\".",
         "parameters": [
           {
             "name": "uuid",
@@ -2908,6 +2926,18 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "description": "Names of the policies to delete, as an alternative to the request body.\nCannot be combined with a body.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           }
         ],
@@ -2927,11 +2957,14 @@
           "autoscale"
         ],
         "requestBody": {
-          "required": true,
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Autoscale.DeletePolicyRequest"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Autoscale.DeletePolicyRequest"
+                }
               }
             }
           }
@@ -4365,23 +4398,36 @@
         "enum": [
           "change",
           "exact",
-          "percentage"
+          "percent"
         ],
         "description": "AdjustmentType defines the type of adjustment to be made in an autoscaling\nstep policy."
       },
       "Autoscale.AutoscalePolicy": {
         "type": "object",
         "required": [
-          "name"
+          "name",
+          "type"
         ],
         "properties": {
           "name": {
             "type": "string",
-            "description": "The name of the policy."
+            "maxLength": 31,
+            "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*(\\.[A-Za-z0-9]+(-[A-Za-z0-9]+)*)*$",
+            "description": "The name of the policy, unique within the service group and stored in\nlowercase. At most 31 characters of letters and digits, with single\nhyphens inside and dots between labels, as in a DNS name without the\ntrailing dot.",
+            "example": "scale-on-cpu"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Autoscale.AutoscalePolicyType"
+              }
+            ],
+            "description": "The type of the policy."
           },
           "enabled": {
             "type": "boolean",
-            "description": "Whether the policy is enabled."
+            "description": "Whether the policy is enabled. Only reported in responses.",
+            "readOnly": true
           },
           "metric": {
             "allOf": [
@@ -4389,7 +4435,7 @@
                 "$ref": "#/components/schemas/Autoscale.StepPolicyMetric"
               }
             ],
-            "description": "Metric to use for the step policy (only for step policies)."
+            "description": "Metric to scale on. Only for `step` policies; defaults to `cpu`."
           },
           "adjustment_type": {
             "allOf": [
@@ -4397,17 +4443,188 @@
                 "$ref": "#/components/schemas/Autoscale.AdjustmentType"
               }
             ],
-            "description": "The type of adjustment to be made in the step policy (only for step policies)."
+            "description": "The type of adjustment of the steps. Only for `step` policies; defaults\nto `change`."
           },
           "steps": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Autoscale.AutoscalePolicyStep"
             },
-            "description": "The steps for the step policy. Each step defines an adjustment value and\noptional bounds."
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "The steps of the policy, between 1 and 4. Each step defines an\nadjustment value and optional bounds; steps must be sorted, must not\noverlap and must leave no gaps. Required for `step` policies, and only\nvalid for them."
+          },
+          "idle_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Time in milliseconds after which an idle instance is deleted. Required\nfor `idle` policies, and only valid for them."
+          },
+          "num_requests": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Number of requests after which a new instance is created. Required for\n`create` policies, and only valid for them."
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "Whether to replace the instance that went over `num_requests`. Only for\n`create` policies."
           }
         },
-        "description": "AutoscalePolicy defines the autoscale policy for a service. Right now it\ncontains fields from both the `ondemand` and `step` policies. They are\nmarked both as optional, so only one of them should be set at a time. This\nis a current limitation of the API design."
+        "description": "AutoscalePolicy defines an autoscale policy for a service group. The fields\nbesides `name`, `type` and `enabled` depend on the policy `type`; a field\nthat does not belong to the given type is rejected.",
+        "anyOf": [
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "step"
+                ]
+              }
+            },
+            "required": [
+              "steps"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "idle_time_ms"
+                  ]
+                },
+                {
+                  "required": [
+                    "num_requests"
+                  ]
+                },
+                {
+                  "required": [
+                    "replace"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "on_demand"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "metric"
+                  ]
+                },
+                {
+                  "required": [
+                    "adjustment_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "steps"
+                  ]
+                },
+                {
+                  "required": [
+                    "idle_time_ms"
+                  ]
+                },
+                {
+                  "required": [
+                    "num_requests"
+                  ]
+                },
+                {
+                  "required": [
+                    "replace"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "idle"
+                ]
+              }
+            },
+            "required": [
+              "idle_time_ms"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "metric"
+                  ]
+                },
+                {
+                  "required": [
+                    "adjustment_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "steps"
+                  ]
+                },
+                {
+                  "required": [
+                    "num_requests"
+                  ]
+                },
+                {
+                  "required": [
+                    "replace"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "create"
+                ]
+              }
+            },
+            "required": [
+              "num_requests"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "metric"
+                  ]
+                },
+                {
+                  "required": [
+                    "adjustment_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "steps"
+                  ]
+                },
+                {
+                  "required": [
+                    "idle_time_ms"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       },
       "Autoscale.AutoscalePolicyStep": {
         "type": "object",
@@ -4433,121 +4650,72 @@
         },
         "description": "A single step in a step autoscaling policy."
       },
-      "Autoscale.ConfigurationInstanceCreateArgs": {
-        "type": "object",
-        "properties": {
-          "roms": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Autoscale.InstanceCreateArgsInstanceCreateRequestRoms"
-              }
-            ],
-            "description": "The ROM to use for the autoscale configuration."
-          },
-          "template": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Common.NameOrUUID"
-              }
-            ],
-            "description": "The template to use for the autoscale configuration."
-          }
-        },
-        "oneOf": [
-          {
-            "required": [
-              "roms"
-            ]
-          },
-          {
-            "required": [
-              "template"
-            ]
-          }
-        ]
+      "Autoscale.AutoscalePolicyType": {
+        "type": "string",
+        "enum": [
+          "step",
+          "on_demand",
+          "idle",
+          "create"
+        ],
+        "description": "The type of an autoscale policy."
       },
       "Autoscale.CreateAutoscaleConfigurationByServiceGroupUUIDRequest": {
         "type": "object",
         "required": [
-          "uuid",
-          "create_args"
+          "template"
         ],
         "properties": {
-          "uuid": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The UUID of the service to create a configuration for."
-          },
           "min_size": {
             "type": "integer",
             "format": "int64",
-            "description": "The minimum number of instances to keep running."
+            "minimum": 0,
+            "description": "The minimum number of instances to keep running. Must not be larger than\n`max_size`, nor smaller than the minimum of the account."
           },
           "max_size": {
             "type": "integer",
             "format": "int64",
-            "description": "The maximum number of instances to keep running."
+            "minimum": 1,
+            "maximum": 255,
+            "description": "The maximum number of instances to keep running. Must not be larger than\nthe maximum of the account."
           },
           "warmup_time_ms": {
             "type": "integer",
             "format": "int64",
-            "description": "The warmup time in milliseconds for new instances."
+            "minimum": 0,
+            "description": "The warmup time in milliseconds for new instances. At most the\nplatform's maximum (600000 ms by default)."
           },
           "cooldown_time_ms": {
             "type": "integer",
             "format": "int64",
-            "description": "The cooldown time in milliseconds for the autoscale configuration."
+            "minimum": 10,
+            "description": "The cooldown time in milliseconds for the autoscale configuration. At\nmost the platform's maximum (600000 ms by default)."
           },
-          "create_args": {
+          "high_watermark": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The fraction of `max_size` at which the service group counts as near its\nmaximum. Once the group has that many instances, rounded up and at least\none, the platform reports it, in the `Autoscale-Info` response header\nwhere the proxy is configured to add it. A value of 0, the default,\ndisables it."
+          },
+          "template": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Autoscale.CreateAutoscaleConfigurationByServiceGroupUUIDRequestInstanceCreateArgs"
+                "$ref": "#/components/schemas/Instances.CreateInstanceRequestTemplate"
               }
             ],
-            "description": "The arguments to use when creating instances."
+            "description": "The instance template the autoscale configuration creates instances\nfrom. An existing template is referenced by `name` or `uuid` and used as\nis; otherwise, the platform creates the template from `create_args`."
           },
           "policies": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Autoscale.AutoscalePolicy"
             },
-            "description": "The policies to apply to the autoscale configuration."
+            "maxItems": 8,
+            "description": "The policies to apply to the autoscale configuration. Policy names must\nbe unique, ignoring case."
           }
         },
-        "description": "The request message to create an autoscale configuration for a service group\nbased on its UUID."
-      },
-      "Autoscale.CreateAutoscaleConfigurationByServiceGroupUUIDRequestInstanceCreateArgs": {
-        "type": "object",
-        "properties": {
-          "roms": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Autoscale.InstanceCreateArgsInstanceCreateRequestRoms"
-              }
-            ],
-            "description": "The ROM to use for the autoscale configuration."
-          },
-          "template": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Common.NameOrUUID"
-              }
-            ],
-            "description": "The template to use for the autoscale configuration."
-          }
-        },
-        "oneOf": [
-          {
-            "required": [
-              "roms"
-            ]
-          },
-          {
-            "required": [
-              "template"
-            ]
-          }
-        ]
+        "description": "The request message to create an autoscale configuration for a service group\nbased on its UUID. The service group is taken from the path; a `uuid` or\n`name` in the body is rejected."
       },
       "Autoscale.CreateAutoscaleConfigurationPolicyRequest": {
         "type": "object",
@@ -4558,18 +4726,220 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "The name of the policy."
+            "maxLength": 31,
+            "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*(\\.[A-Za-z0-9]+(-[A-Za-z0-9]+)*)*$",
+            "description": "The name of the policy, unique within the service group and stored in\nlowercase. At most 31 characters of letters and digits, with single\nhyphens inside and dots between labels, as in a DNS name without the\ntrailing dot.",
+            "example": "scale-on-cpu"
           },
           "type": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Autoscale.AutoscalePolicy"
+                "$ref": "#/components/schemas/Autoscale.AutoscalePolicyType"
               }
             ],
-            "description": "The policy type to add to the autoscale configuration."
+            "description": "The type of the policy."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the policy is enabled. Only reported in responses.",
+            "readOnly": true
+          },
+          "metric": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Autoscale.StepPolicyMetric"
+              }
+            ],
+            "description": "Metric to scale on. Only for `step` policies; defaults to `cpu`."
+          },
+          "adjustment_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Autoscale.AdjustmentType"
+              }
+            ],
+            "description": "The type of adjustment of the steps. Only for `step` policies; defaults\nto `change`."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Autoscale.AutoscalePolicyStep"
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "The steps of the policy, between 1 and 4. Each step defines an\nadjustment value and optional bounds; steps must be sorted, must not\noverlap and must leave no gaps. Required for `step` policies, and only\nvalid for them."
+          },
+          "idle_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Time in milliseconds after which an idle instance is deleted. Required\nfor `idle` policies, and only valid for them."
+          },
+          "num_requests": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Number of requests after which a new instance is created. Required for\n`create` policies, and only valid for them."
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "Whether to replace the instance that went over `num_requests`. Only for\n`create` policies."
           }
         },
-        "description": "The request message to create an autoscale configuration policy for a\nservice."
+        "description": "The request message to create an autoscale configuration policy for a\nservice. The body is the policy itself.",
+        "anyOf": [
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "step"
+                ]
+              }
+            },
+            "required": [
+              "steps"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "idle_time_ms"
+                  ]
+                },
+                {
+                  "required": [
+                    "num_requests"
+                  ]
+                },
+                {
+                  "required": [
+                    "replace"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "on_demand"
+                ]
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "metric"
+                  ]
+                },
+                {
+                  "required": [
+                    "adjustment_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "steps"
+                  ]
+                },
+                {
+                  "required": [
+                    "idle_time_ms"
+                  ]
+                },
+                {
+                  "required": [
+                    "num_requests"
+                  ]
+                },
+                {
+                  "required": [
+                    "replace"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "idle"
+                ]
+              }
+            },
+            "required": [
+              "idle_time_ms"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "metric"
+                  ]
+                },
+                {
+                  "required": [
+                    "adjustment_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "steps"
+                  ]
+                },
+                {
+                  "required": [
+                    "num_requests"
+                  ]
+                },
+                {
+                  "required": [
+                    "replace"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "create"
+                ]
+              }
+            },
+            "required": [
+              "num_requests"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "metric"
+                  ]
+                },
+                {
+                  "required": [
+                    "adjustment_type"
+                  ]
+                },
+                {
+                  "required": [
+                    "steps"
+                  ]
+                },
+                {
+                  "required": [
+                    "idle_time_ms"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       },
       "Autoscale.CreateAutoscaleConfigurationPolicyResponse": {
         "type": "object",
@@ -4619,23 +4989,13 @@
       "Autoscale.CreateAutoscaleConfigurationPolicyResponsePolicy": {
         "type": "object",
         "required": [
-          "uuid",
           "name",
           "status"
         ],
         "properties": {
-          "uuid": {
-            "type": "string",
-            "format": "uuid",
-            "description": "The UUID of the resource."
-          },
           "name": {
             "type": "string",
-            "description": "The human-readable name of the resource."
-          },
-          "node": {
-            "type": "string",
-            "description": "The name of the node the resource is placed on. Only present on metros\nthat span multiple nodes."
+            "description": "The name of the policy."
           },
           "status": {
             "allOf": [
@@ -4660,7 +5020,7 @@
       "Autoscale.CreateAutoscaleConfigurationsRequestConfiguration": {
         "type": "object",
         "required": [
-          "create_args"
+          "template"
         ],
         "properties": {
           "uuid": {
@@ -4675,37 +5035,50 @@
           "min_size": {
             "type": "integer",
             "format": "int64",
-            "description": "The minimum number of instances to keep running."
+            "minimum": 0,
+            "description": "The minimum number of instances to keep running. Must not be larger than\n`max_size`, nor smaller than the minimum of the account."
           },
           "max_size": {
             "type": "integer",
             "format": "int64",
-            "description": "The maximum number of instances to keep running."
+            "minimum": 1,
+            "maximum": 255,
+            "description": "The maximum number of instances to keep running. Must not be larger than\nthe maximum of the account."
           },
           "warmup_time_ms": {
             "type": "integer",
             "format": "int64",
-            "description": "The warmup time in milliseconds for new instances."
+            "minimum": 0,
+            "description": "The warmup time in milliseconds for new instances. At most the\nplatform's maximum (600000 ms by default)."
           },
           "cooldown_time_ms": {
             "type": "integer",
             "format": "int64",
-            "description": "The cooldown time in milliseconds for the autoscale configuration."
+            "minimum": 10,
+            "description": "The cooldown time in milliseconds for the autoscale configuration. At\nmost the platform's maximum (600000 ms by default)."
           },
-          "create_args": {
+          "high_watermark": {
+            "type": "number",
+            "format": "double",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The fraction of `max_size` at which the service group counts as near its\nmaximum. Once the group has that many instances, rounded up and at least\none, the platform reports it, in the `Autoscale-Info` response header\nwhere the proxy is configured to add it. A value of 0, the default,\ndisables it."
+          },
+          "template": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/Autoscale.ConfigurationInstanceCreateArgs"
+                "$ref": "#/components/schemas/Instances.CreateInstanceRequestTemplate"
               }
             ],
-            "description": "The arguments to use when creating instances."
+            "description": "The instance template the autoscale configuration creates instances\nfrom. An existing template is referenced by `name` or `uuid` and used as\nis; otherwise, the platform creates the template from `create_args`."
           },
           "policies": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Autoscale.AutoscalePolicy"
             },
-            "description": "The policies to apply to the autoscale configuration."
+            "maxItems": 8,
+            "description": "The policies to apply to the autoscale configuration. Policy names must\nbe unique, ignoring case."
           }
         },
         "oneOf": [
@@ -5045,37 +5418,89 @@
       "Autoscale.GetAutoscaleConfigurationPolicyResponsePolicyResponse": {
         "type": "object",
         "required": [
-          "policy",
           "status"
         ],
         "properties": {
-          "policy": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Autoscale.AutoscalePolicy"
-              }
-            ],
-            "description": "The policy which was retrieved by the request."
-          },
           "status": {
             "allOf": [
               {
                 "$ref": "#/components/schemas/Common.ResponseStatus"
               }
             ],
-            "description": "The status of the response."
+            "description": "Indicates whether the operation was successful for this item."
           },
           "message": {
             "type": "string",
-            "description": "An optional message providing additional information about the status."
+            "description": "An optional message providing additional information."
           },
           "error": {
             "type": "integer",
             "format": "int32",
-            "description": "An optional error code providing additional information about the status."
+            "description": "An optional error code."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 31,
+            "pattern": "^[A-Za-z0-9]+(-[A-Za-z0-9]+)*(\\.[A-Za-z0-9]+(-[A-Za-z0-9]+)*)*$",
+            "description": "The name of the policy, unique within the service group and stored in\nlowercase. At most 31 characters of letters and digits, with single\nhyphens inside and dots between labels, as in a DNS name without the\ntrailing dot.",
+            "example": "scale-on-cpu"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Autoscale.AutoscalePolicyType"
+              }
+            ],
+            "description": "The type of the policy."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether the policy is enabled. Only reported in responses.",
+            "readOnly": true
+          },
+          "metric": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Autoscale.StepPolicyMetric"
+              }
+            ],
+            "description": "Metric to scale on. Only for `step` policies; defaults to `cpu`."
+          },
+          "adjustment_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Autoscale.AdjustmentType"
+              }
+            ],
+            "description": "The type of adjustment of the steps. Only for `step` policies; defaults\nto `change`."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Autoscale.AutoscalePolicyStep"
+            },
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "The steps of the policy, between 1 and 4. Each step defines an\nadjustment value and optional bounds; steps must be sorted, must not\noverlap and must leave no gaps. Required for `step` policies, and only\nvalid for them."
+          },
+          "idle_time_ms": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Time in milliseconds after which an idle instance is deleted. Required\nfor `idle` policies, and only valid for them."
+          },
+          "num_requests": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "description": "Number of requests after which a new instance is created. Required for\n`create` policies, and only valid for them."
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "Whether to replace the instance that went over `num_requests`. Only for\n`create` policies."
           }
         },
-        "description": "Per-item result for a get autoscale configuration policy operation."
+        "description": "Per-item result for a get autoscale configuration policy operation: the\npolicy's fields next to the item status. An item that failed carries only\nthe requested `name` with the error."
       },
       "Autoscale.GetAutoscaleConfigurationsResponse": {
         "type": "object",
@@ -5085,11 +5510,10 @@
         ],
         "properties": {
           "status": {
-            "type": "string",
-            "enum": [
-              "success",
-              "error",
-              "unconfigured"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.ResponseStatus"
+              }
             ],
             "description": "The status of the response."
           },
@@ -5129,7 +5553,6 @@
         "required": [
           "uuid",
           "name",
-          "enabled",
           "status"
         ],
         "properties": {
@@ -5153,22 +5576,27 @@
           "min_size": {
             "type": "integer",
             "format": "int64",
-            "description": "The minimum number of instances to keep running. Only if enabled is true."
+            "description": "The minimum number of instances to keep running."
           },
           "max_size": {
             "type": "integer",
             "format": "int64",
-            "description": "The maximum number of instances to keep running. Only if enabled is true."
+            "description": "The maximum number of instances to keep running."
           },
           "warmup_time_ms": {
             "type": "integer",
             "format": "int64",
-            "description": "The warmup time in seconds for new instances. Only if enabled is true."
+            "description": "The warmup time in milliseconds for new instances."
           },
           "cooldown_time_ms": {
             "type": "integer",
             "format": "int64",
-            "description": "The cooldown time in seconds for the autoscale configuration. Only if\nenabled is true."
+            "description": "The cooldown time in milliseconds for the autoscale configuration."
+          },
+          "high_watermark": {
+            "type": "number",
+            "format": "double",
+            "description": "The fraction of `max_size` at which the service group counts as near its\nmaximum. A value of 0 means it is disabled."
           },
           "template": {
             "allOf": [
@@ -5176,7 +5604,7 @@
                 "$ref": "#/components/schemas/Autoscale.ServiceGroupTemplate"
               }
             ],
-            "description": "The instance template used for the autoscale configuration. Only if\nenabled is true."
+            "description": "The instance template used for the autoscale configuration. Omitted if\nthe template no longer exists."
           },
           "policies": {
             "type": "array",
@@ -5195,47 +5623,16 @@
             "description": "An optional error code providing additional information about the status."
           },
           "status": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/Common.ResponseStatus"
-              }
-            ],
-            "description": "The status of the response."
-          }
-        },
-        "description": "Per-item result for a get autoscale configurations operation."
-      },
-      "Autoscale.InstanceCreateArgsInstanceCreateRequestRoms": {
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
             "type": "string",
-            "description": "The name of the ROM."
-          },
-          "image": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "$ref": "#/components/schemas/Instances.ImageSpec"
-              }
+            "enum": [
+              "success",
+              "error",
+              "unconfigured"
             ],
-            "description": "The image of the ROM to use for the autoscale configuration. Mutually\nexclusive with `files`. Accepts either a plain image reference string\n(`\"nginx:latest\"`) or an object carrying additional pull configuration\n(`{\"url\": \"nginx:latest\", \"pull_policy\": \"always\"}`).",
-            "example": "nginx:latest"
-          },
-          "files": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Common.InlineFile"
-            },
-            "description": "Inline files to use as the ROM content. When specified, the platform\ncreates an EROFS image from the provided files. Mutually exclusive with\n`image`."
+            "description": "The status of the response: `unconfigured` if the service group has no\nautoscale configuration."
           }
         },
-        "description": "A ROM to use for an autoscale instance create configuration."
+        "description": "Per-item result for a get autoscale configurations operation. The\nconfiguration fields are present whenever the service group has an autoscale\nconfiguration, whether it is enabled or not. A service group without one has\nthe status `unconfigured` and carries only its `uuid` and `name`."
       },
       "Autoscale.ServiceGroupTemplate": {
         "type": "object",
@@ -5263,7 +5660,9 @@
       "Autoscale.StepPolicyMetric": {
         "type": "string",
         "enum": [
-          "cpu"
+          "cpu",
+          "inflight_reqs",
+          "reqs_per_sec"
         ],
         "description": "The step policy is a type of autoscaling policy that scales the number of\ninstances in a service by a fixed number of instances at each step. It uses\na metric to determine when to scale up or down."
       },

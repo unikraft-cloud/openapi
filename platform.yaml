@@ -4444,7 +4444,15 @@ components:
           type: array
           items:
             type: string
-          description: Command-line arguments for the image.
+          description: 'Command-line arguments for the image: the `Cmd` of its config.'
+        entrypoint:
+          type: array
+          items:
+            type: string
+          description: 'The entrypoint of the image: the `Entrypoint` of its config.'
+        workdir:
+          type: string
+          description: 'The working directory of the image: the `WorkingDir` of its config.'
         env:
           type: object
           additionalProperties:
@@ -5023,7 +5031,31 @@ components:
           type: array
           items:
             type: string
-          description: The arguments to pass to the instance when it starts.
+          description: |-
+            The arguments to pass to the instance when it starts. They replace the
+            `Cmd` of the image. The command line is the entrypoint followed by the
+            arguments.
+        entrypoint:
+          type: array
+          items:
+            type: string
+          description: |-
+            The entrypoint of the instance, which replaces the `Entrypoint` of the
+            image and drops the `Cmd` of the image. An empty array gives an empty
+            entrypoint. Cannot be used with templates that have a snapshot,
+            `branch_from` or `checkpoint`.
+          example:
+            - /bin/sh
+            - -c
+        workdir:
+          type: string
+          maxLength: 4095
+          description: |-
+            The working directory of the instance, which replaces the `WorkingDir` of
+            the image. Must be an absolute path. The platform sends it to the instance
+            as the `PWD` environment variable. Cannot be used with templates that have
+            a snapshot, `branch_from` or `checkpoint`.
+          example: /app
         env:
           type: object
           additionalProperties:
@@ -6671,6 +6703,18 @@ components:
             list of command-line arguments that were provided to the instance at
             startup. These arguments can be used to configure the behavior of the
             instance and its applications.
+        entrypoint:
+          type: array
+          items:
+            type: string
+          description: |-
+            The entrypoint of the instance, which replaces the `Entrypoint` of the
+            image. Not present when the instance uses the `Entrypoint` of the image.
+        workdir:
+          type: string
+          description: |-
+            The working directory of the instance, which replaces the `WorkingDir` of
+            the image. Not present when the instance uses the `WorkingDir` of the image.
         env:
           type: object
           additionalProperties:
@@ -7824,6 +7868,8 @@ components:
       enum:
         - image
         - args
+        - entrypoint
+        - workdir
         - env
         - memory_mb
         - vcpus
@@ -8646,6 +8692,10 @@ components:
             - For "image": image reference string, or object with image url,
             credentials, headers and pull policy
             - For "args": string or array of strings
+            - For "entrypoint": string, array of strings, or null to use the
+            `Entrypoint` of the image
+            - For "workdir": absolute path, or null or an empty string to use the
+            `WorkingDir` of the image
             - For "env": object (for SET/ADD) or string/array of strings (for DEL)
             - For "memory_mb": integer
             - For "vcpus": integer
@@ -8693,6 +8743,10 @@ components:
             - For "image": image reference string, or object with image url,
             credentials, headers and pull policy
             - For "args": string or array of strings
+            - For "entrypoint": string, array of strings, or null to use the
+            `Entrypoint` of the image
+            - For "workdir": absolute path, or null or an empty string to use the
+            `WorkingDir` of the image
             - For "env": object (for SET/ADD) or string/array of strings (for DEL)
             - For "memory_mb": integer
             - For "vcpus": integer

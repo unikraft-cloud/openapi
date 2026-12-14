@@ -1568,6 +1568,23 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Instances.WaitInstanceByUUIDRequestBody'
+  /v1/nodes:
+    get:
+      operationId: GetNodes
+      summary: List Nodes
+      description: |-
+        List the nodes of the metro. Only available on metros that span multiple
+        nodes.
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Node.GetNodesResponse'
+      tags:
+        - node
   /v1/services:
     post:
       operationId: CreateServiceGroup
@@ -9127,6 +9144,36 @@ components:
             type: string
           description: List of enabled features.
       description: License information (admin only).
+    Node.GetNodesResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          allOf:
+            - $ref: '#/components/schemas/Common.ResponseStatus'
+          description: The status of the response.
+        message:
+          type: string
+          description: An optional message providing additional information about the status.
+        data:
+          type: object
+          properties:
+            nodes:
+              type: array
+              items:
+                $ref: '#/components/schemas/Node.Node'
+          description: The response data for this request.
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/Common.ResponseError'
+          description: A list of errors which may have occurred during the request.
+        op_time_us:
+          type: integer
+          format: uint64
+          description: The operation time in microseconds.
+      description: The response message for listing the nodes.
     Node.HealthState:
       type: string
       enum:
@@ -9182,6 +9229,30 @@ components:
             - $ref: '#/components/schemas/Node.DataLicense'
           description: License information (admin only).
       description: Additional data returned by the health check.
+    Node.Node:
+      type: object
+      required:
+        - name
+        - state
+      properties:
+        name:
+          type: string
+          description: The name of the node.
+          example: node-1
+        state:
+          allOf:
+            - $ref: '#/components/schemas/Node.NodeState'
+          description: The state of the node.
+      description: A node of a metro that spans multiple nodes.
+    Node.NodeState:
+      type: string
+      enum:
+        - ready
+        - unavailable
+        - cordoned
+        - draining
+        - unknown
+      description: The state of a node.
     Services.ConnectionHandler:
       type: string
       enum:

@@ -5,9 +5,9 @@ info:
   description: |-
     This specification describes the noVNC plugin API, a control API exposed by
     an instance running a virtual desktop on Unikraft Cloud.  It reads, resizes
-    and captures the screen of the desktop, moves and clicks its pointer and
-    types on its keyboard, so that a program can drive the desktop without a VNC
-    client.
+    and captures the screen of the desktop, moves, clicks and scrolls its
+    pointer and types on its keyboard, so that a program can drive the desktop
+    without a VNC client.
 
     Every operation declares a single `default` response: the standard response
     envelope, which carries the outcome of the request in `status`, the
@@ -118,6 +118,27 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/MovePointerRequest'
+  /pointer/scroll:
+    post:
+      operationId: ScrollPointer
+      summary: Scroll Pointer
+      description: Scroll with the wheel of the pointer, optionally at a position.
+      parameters: []
+      responses:
+        default:
+          description: An unexpected error response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointerResponse'
+      tags:
+        - Pointer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScrollRequest'
   /screen:
     get:
       operationId: GetScreen
@@ -585,6 +606,41 @@ components:
           format: base64
           description: The image, as a base64-encoded PNG.
       description: A screenshot of the screen.
+    ScrollDirection:
+      type: string
+      enum:
+        - up
+        - down
+        - left
+        - right
+      description: The direction to scroll, as with the wheel of a mouse.
+    ScrollRequest:
+      type: object
+      required:
+        - direction
+      properties:
+        x:
+          type: integer
+          format: uint32
+          description: |-
+            (OPTIONAL) The position to move the pointer to before the scroll.  When
+            omitted, it scrolls where the pointer is.
+        'y':
+          type: integer
+          format: uint32
+          description: (OPTIONAL) See `x`.  Both or neither of `x` and `y` must be set.
+        direction:
+          allOf:
+            - $ref: '#/components/schemas/ScrollDirection'
+          description: The direction to scroll, for example `down` to see more of a page.
+        amount:
+          type: integer
+          format: uint32
+          minimum: 1
+          maximum: 50
+          description: The number of steps of the wheel.
+          default: 1
+      description: The request to scroll.
     TypeRequest:
       type: object
       required:

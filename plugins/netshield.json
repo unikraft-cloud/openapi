@@ -704,9 +704,7 @@
       "EmptyResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -992,9 +990,7 @@
       "LimitsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1118,9 +1114,7 @@
       "LogsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1164,7 +1158,7 @@
           "asc",
           "desc"
         ],
-        "description": "Pagination helpers."
+        "description": "The sort order used by list endpoints."
       },
       "PolicyListData": {
         "type": "object",
@@ -1185,9 +1179,7 @@
       "PolicyListResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1277,9 +1269,7 @@
       "PolicyResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1695,9 +1685,7 @@
       "SecretListResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1819,9 +1807,7 @@
       "SecretResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1953,9 +1939,7 @@
       "StatusResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {

@@ -538,9 +538,7 @@
       "KeyboardResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -614,9 +612,7 @@
       "PointerResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -746,9 +742,7 @@
       "ScreenResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -811,9 +805,7 @@
       "ScreenshotResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {

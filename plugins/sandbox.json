@@ -952,9 +952,7 @@
       "CommandLogsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1084,9 +1082,7 @@
       "EmptyResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1196,9 +1192,7 @@
       "GetCommandResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1255,9 +1249,7 @@
       "ListCommandsResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1350,9 +1342,7 @@
       "ReadFileResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {
@@ -1560,9 +1550,7 @@
       "RunCommandResponse": {
         "type": "object",
         "required": [
-          "status",
-          "data",
-          "op_time_us"
+          "status"
         ],
         "properties": {
           "status": {

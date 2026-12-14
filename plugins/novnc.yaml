@@ -360,8 +360,6 @@ components:
       type: object
       required:
         - status
-        - data
-        - op_time_us
       properties:
         status:
           allOf:
@@ -415,8 +413,6 @@ components:
       type: object
       required:
         - status
-        - data
-        - op_time_us
       properties:
         status:
           allOf:
@@ -513,8 +509,6 @@ components:
       type: object
       required:
         - status
-        - data
-        - op_time_us
       properties:
         status:
           allOf:
@@ -560,8 +554,6 @@ components:
       type: object
       required:
         - status
-        - data
-        - op_time_us
       properties:
         status:
           allOf:

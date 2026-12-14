@@ -6649,9 +6649,11 @@ components:
           example: funky-town-g756b5d.internal
         image:
           type: string
+          nullable: true
           description: |-
             The image used to create the instance. This is a reference to the
-            Unikraft image that was used to create the instance.
+            Unikraft image that was used to create the instance, or `null` if the
+            image is unknown.
           example: nginx:latest
         memory_mb:
           type: integer

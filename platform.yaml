@@ -5432,6 +5432,13 @@ components:
             The TAP device to attach the interface to. Provide it together
             with ip.
           example: tap0
+        tap_netns:
+          type: string
+          maxLength: 128
+          description: |-
+            Absolute path of the network namespace that holds tap_name. Defaults to
+            the platform's namespace.
+          example: /run/netns/pod0
         ip:
           type: string
           description: |-
@@ -7324,6 +7331,10 @@ components:
           type: string
           description: The TAP device to attach the interface. Provide it together with ip.
           example: tap0
+        tap_netns:
+          type: string
+          description: Network namespace of tap_name. Defaults to the platform's namespace.
+          example: /run/netns/pod0
         autoconfig:
           type: boolean
           description: |-

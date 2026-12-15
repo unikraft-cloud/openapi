@@ -7447,6 +7447,12 @@
             "description": "The TAP device to attach the interface to. Provide it together\nwith ip.",
             "example": "tap0"
           },
+          "tap_netns": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Absolute path of the network namespace that holds tap_name. Defaults to\nthe platform's namespace.",
+            "example": "/run/netns/pod0"
+          },
           "ip": {
             "type": "string",
             "description": "The interface IP address in CIDR notation. Provide it together\nwith tap_name to bring your own interface.",
@@ -9483,6 +9489,11 @@
             "type": "string",
             "description": "The TAP device to attach the interface. Provide it together with ip.",
             "example": "tap0"
+          },
+          "tap_netns": {
+            "type": "string",
+            "description": "Network namespace of tap_name. Defaults to the platform's namespace.",
+            "example": "/run/netns/pod0"
           },
           "autoconfig": {
             "type": "boolean",

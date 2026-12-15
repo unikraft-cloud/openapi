@@ -5893,6 +5893,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -5937,6 +5944,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -6023,6 +6037,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -6113,6 +6134,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -6254,6 +6282,35 @@
         ],
         "description": "The response status of an API request."
       },
+      "Common.ResponseWarning": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Common.ResponseWarningType"
+              }
+            ],
+            "description": "The type of the warning. Not set for a generic warning."
+          },
+          "message": {
+            "type": "string",
+            "description": "The description of the warning."
+          }
+        },
+        "description": "A warning about an API request, such as the use of a deprecated field."
+      },
+      "Common.ResponseWarningType": {
+        "type": "string",
+        "enum": [
+          "deprecated_migration",
+          "deprecated_removal"
+        ],
+        "description": "The type of a warning in an API response."
+      },
       "Common.SchedPriority": {
         "type": "string",
         "enum": [
@@ -6323,6 +6380,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -6553,6 +6617,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -6690,6 +6761,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -6770,6 +6848,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -6870,6 +6955,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -7053,6 +7145,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -7777,6 +7876,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -7883,6 +7989,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -7978,6 +8091,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -8110,6 +8230,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -8201,6 +8328,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -8287,6 +8421,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -8381,6 +8522,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -8469,6 +8617,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -8629,6 +8784,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -8799,6 +8961,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -8843,6 +9012,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -10010,6 +10186,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -10429,6 +10612,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -10640,6 +10830,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -10777,6 +10974,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -10973,6 +11177,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -11136,6 +11347,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -11301,6 +11519,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -11458,6 +11683,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -11577,6 +11809,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -11626,6 +11865,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -11826,6 +12072,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -11870,6 +12123,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -11978,6 +12238,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -12295,6 +12562,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -12507,6 +12781,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -12621,6 +12902,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -12817,6 +13105,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -13055,6 +13350,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -13207,6 +13509,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -13302,6 +13611,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -13468,6 +13784,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -13563,6 +13886,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -13648,6 +13978,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -13771,6 +14108,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -13857,6 +14201,13 @@
             },
             "description": "A list of errors which may have occurred during the request."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
+          },
           "op_time_us": {
             "type": "integer",
             "format": "uint64",
@@ -13901,6 +14252,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -14056,6 +14414,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
@@ -14220,6 +14585,13 @@
               "$ref": "#/components/schemas/Common.ResponseError"
             },
             "description": "A list of errors which may have occurred during the request."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Common.ResponseWarning"
+            },
+            "description": "A list of warnings about the request, set also on failed requests."
           },
           "op_time_us": {
             "type": "integer",
